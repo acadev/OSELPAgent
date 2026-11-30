@@ -7,3 +7,4 @@ models/
 *.wav
 *.sqlite3*
 .env
+.local/
