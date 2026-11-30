@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oselp-path-agents"
+version = "0.1.0"
+description = "Local silent workshop observation and PATH synthesis"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+audio = ["sounddevice>=0.5,<0.6"]
+diarization = ["sherpa-onnx>=1.12,<2", "numpy>=1.26,<3"]
+
+[tool.setuptools]
+packages = ["oselp"]

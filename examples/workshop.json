@@ -1,0 +1,13 @@
+{
+  "session": "OSELP-workshop",
+  "themes_pending": true,
+  "tables": [
+    {"table": "Table 1", "topic": "OPEX"},
+    {"table": "Table 2", "topic": "Workforce"},
+    {"table": "Table 3", "topic": "PPP"}
+  ],
+  "rounds": [
+    {"round": "1", "start": 0, "end": 1200, "question": "Themes pending"},
+    {"round": "2", "start": 1200, "end": 2400, "question": "Themes pending"}
+  ]
+}

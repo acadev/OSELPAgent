@@ -1,0 +1,1 @@
+"""Local PATH workshop observatory."""
