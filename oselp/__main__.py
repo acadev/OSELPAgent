@@ -4,6 +4,7 @@ import os
 import time
 from pathlib import Path
 from .core import Store,Ollama,process,snapshot
+from .models import DEFAULT_MODEL, TEXT_MODELS
 
 
 def main():
@@ -12,7 +13,7 @@ def main():
     sub=p.add_subparsers(dest='cmd',required=True)
     a=sub.add_parser('demo'); a.add_argument('--reset',action='store_true',help='Use a new empty DB instead; never deletes data')
     a=sub.add_parser('ingest'); a.add_argument('file')
-    a=sub.add_parser('worker'); a.add_argument('--model',default='qwen3:1.7b'); a.add_argument('--once',action='store_true'); a.add_argument('--interval',type=int,default=15); a.add_argument('--review',action='store_true'); a.add_argument('--table',help='Analyze only this table; coordinator may omit')
+    a=sub.add_parser('worker'); a.add_argument('--model',default=DEFAULT_MODEL,choices=list(TEXT_MODELS)); a.add_argument('--once',action='store_true'); a.add_argument('--interval',type=int,default=15); a.add_argument('--review',action='store_true'); a.add_argument('--table',help='Analyze only this table; coordinator may omit')
     a=sub.add_parser('serve'); a.add_argument('--host',default='127.0.0.1'); a.add_argument('--port',type=int,default=8765)
     a=sub.add_parser('sync'); a.add_argument('--peer',action='append',required=True); a.add_argument('--once',action='store_true'); a.add_argument('--interval',type=int,default=20)
     a=sub.add_parser('export'); a.add_argument('--out',default='exports/snapshot.json')

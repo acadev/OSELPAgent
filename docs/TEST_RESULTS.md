@@ -1,6 +1,6 @@
 # Verification results
 
-Executed November 30, 2026 on the development Mac, not on the specified Dell laptops. This report distinguishes tested mechanics from unqualified workshop capabilities.
+Initial experiments executed November 30, 2026 on the development Mac, not on the specified Dell laptops. This report distinguishes tested mechanics from unqualified workshop capabilities.
 
 ## Passing checks
 
@@ -10,9 +10,9 @@ Executed November 30, 2026 on the development Mac, not on the specified Dell lap
 - **Python compilation:** the application, scripts, and tests compile.
 - **Dashboard HTTP serving and assets:** server and static JavaScript were exercised by the HTTP integration test. JavaScript inserts observation content using textContent rather than HTML interpretation.
 
-## Actual small-model inference
+## Historical Qwen small-model inference
 
-Ollama's `qwen3:1.7b` was downloaded from its official registry and called locally. The final extractor prompt, small worked examples, and application-attached evidence were evaluated on 13 synthetic observations. No proprietary model or cloud inference was used in the prototype.
+Ollama's `qwen3:1.7b` was downloaded from its official registry and called locally. The November 30 extractor prompt, small worked examples, and application-attached evidence were evaluated on 13 synthetic observations. No proprietary model or cloud inference was used in the prototype.
 
 | Measure | Observed result |
 |---|---|
@@ -45,3 +45,17 @@ Consequently, **narrative hypotheses are hidden by default** in the projection U
 - Automatic round scheduling, semantic deduplication of spoken and written versions, or direct measurement of between-table influence.
 
 The next evidence comes from the [room pilot](PILOT.md), not more synthetic demonstrations alone.
+
+## December 1 model-policy change
+
+The default is now IBM Granite 3.3 2B, with Hugging Face SmolLM2 1.7B as a permitted alternative. Qwen tags and cloud-routed tags are rejected, including in new incoming peer digests. Historical Qwen numbers above do not describe either replacement. All 17 current tests pass, including model-policy and request-payload checks. The actual Granite benchmark completed on the development Mac using the same 13 synthetic observations:
+
+| Measure | Granite result |
+|---|---|
+| Structurally valid and source-backed outputs | 13 / 13 |
+| At least five words in each summary | 13 / 13 |
+| Match to provisional expected stance | 9 / 13 |
+| Exact match to provisional expected PATH label | 7 / 13 |
+| Median extraction call time | 1.595 seconds on the development Mac |
+
+Raw local results are in `exports/granite-benchmark.json`. These are developer-authored synthetic examples, not an independent accuracy evaluation. Granite did not uniformly outperform Qwen: it matched one more provisional PATH label but fewer stance labels. Semantic inspection also found a changed relationship in one summary (choosing an agreement became agreeing to a mission). The default changes to meet the model-publisher preference, not because this establishes superior quality or security. Reviewer outputs remain experimental and hidden by default. SmolLM2 has not been benchmarked here. The actual HTTP relay regression check also passed after the policy change. Dell performance, production readiness, and security clearance remain unestablished.

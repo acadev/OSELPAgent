@@ -2,7 +2,7 @@
 
 A working initial prototype for silent workshop observation across OPEX, Workforce, and Public–Private Partnerships. It preserves source observations, produces individual and table idea digests, exchanges evidence-linked notes across a local network, and displays PATH boards, a chronological idea flow, and cross-table themes. It never speaks, sends participant prompts, or requests clarification at a table.
 
-The target is the specified Windows 11 Dell Core 5 120U laptop with 8 GB RAM. The core app uses Python's standard library. Local Qwen3 inference is implemented and tested on the development Mac; Windows audio, speaker clustering, OCR quality, and Dell latency/memory remain pilot gates. This is an initial prototype, not a validated unattended workshop deployment.
+The target is the specified Windows 11 Dell Core 5 120U laptop with 8 GB RAM. The core app uses Python's standard library. The default text model is IBM Granite 3.3 2B, tested on 13 synthetic observations on the development Mac; prior Qwen3 tests are historical only. Windows audio, speaker clustering, OCR quality, and Dell latency/memory remain pilot gates. This is an initial prototype, not a validated unattended workshop deployment.
 
 ## Start the demonstration
 
@@ -20,7 +20,7 @@ Open **http://127.0.0.1:8765**. Alternatively run `scripts/start-demo.ps1`. The 
 Install [Ollama for Windows](https://docs.ollama.com/windows), start it, and download the small open model:
 
 ```powershell
-ollama pull qwen3:1.7b
+ollama pull granite3.3:2b
 python -m oselp --db data/live.sqlite3 ingest examples/observations.jsonl
 python -m oselp --db data/live.sqlite3 worker --review
 ```
@@ -31,11 +31,13 @@ In another terminal:
 python -m oselp --db data/live.sqlite3 serve
 ```
 
-This processes synthetic **source observations with real inference**, unlike the scripted demo. Do not ingest example observations into a real workshop database. The model client accepts only the local Qwen3 0.6B, 1.7B, and 4B tags and rejects other tags, including cloud-routed names. There is no application cloud inference path. Only 1.7B has been exercised here. Qwen3-1.7B is Apache 2.0; the Ollama tag is about 1.4 GB on disk, which is not a RAM measurement. The code bounds context at 4096 tokens, uses four CPU threads, disables thinking for extraction, and unloads the model after calls. The experimental cross-table reviewer uses a bounded reasoning pass. A single worker executes calls sequentially. Do not run multiple model workers on one 8 GB laptop.
+This processes synthetic **source observations with real inference**, unlike the scripted demo. Do not ingest example observations into a real workshop database. The text-model policy permits only `granite3.3:2b` (IBM, default) and `smollm2:1.7b` (Hugging Face). Qwen and cloud-routed names are rejected for new text inference and incoming peer digests. There is no application cloud fallback. Both candidates are Apache 2.0 models. IBM's Ollama package is about 1.5 GB on disk; that is not a RAM measurement or a Dell qualification. The code bounds context at 4096 tokens, uses four CPU threads, and unloads the model after calls. Model-specific thinking flags are omitted for compatibility. A single worker executes calls sequentially. Do not run multiple model workers on one 8 GB laptop.
+
+See [model provenance and deployment policy](docs/MODEL_POLICY.md). Model developer origin is a selection criterion, not proof that weights or software are free from vulnerabilities, poisoning, or malicious behavior. Approved names are not cryptographic attestations of installed weights.
 
 The worker extracts short idea summaries, PATH suggestions, stances, and concepts. Original observation text is attached by application code as evidence. Validation checks structure, evidence, and minimum summary length; it does **not** prove semantic fidelity. The cross-table reviewer compares quotes from at least two tables, proposes a synthesis, identifies tension and an opportunity, and must return valid evidence IDs. The display never calls these links consensus. Previous generated syntheses are not fed back as participant evidence.
 
-The reviewer is optional and its narrative hypotheses are hidden by default behind the operator’s Experimental checkbox. Source-linked concept connections remain visible. Small-model reviewer tests exposed invented tensions between compatible ideas; do not project these hypotheses as findings. With a table-restricted worker, omit `--review`; run it on the coordinator to avoid duplicating expensive work. Individual/table summaries are collections of attributed idea summaries, not free-form narratives that erase speaker differences.
+The reviewer is optional and its narrative hypotheses are hidden by default behind the operator’s Experimental checkbox. Source-linked concept connections remain visible. Historical small-model reviewer tests exposed invented tensions between compatible ideas; do not project these hypotheses as findings. With a table-restricted worker, omit `--review`; run it on the coordinator to avoid duplicating expensive work. Individual/table summaries are collections of attributed idea summaries, not free-form narratives that erase speaker differences.
 
 ## Deploy one laptop per table
 
@@ -99,7 +101,7 @@ python -m oselp --db data/table1.sqlite3 watch data\audio\table1-round1 --cli C:
 
 Live mono capture currently labels speakers **unknown**. It does not yet provide validated live diarization. The system can ingest externally diarized observations or run an optional offline round-level anonymous speaker-clustering adapter. This is the main remaining capability to validate for your intended demonstration.
 
-For a full-round 16 kHz mono PCM16 WAV, install `sherpa-onnx` and `numpy` in the virtual environment. Obtain an open segmentation and embedding model from the official [sherpa-onnx diarization examples](https://github.com/k2-fsa/sherpa-onnx/blob/master/python-api-examples/offline-speaker-diarization.py); check each model's license, not just the runtime license. Examples use the pyannote segmentation ONNX model and a 3D-Speaker embedding model. Record exact versions/hashes for deployment.
+For a full-round 16 kHz mono PCM16 WAV, install `sherpa-onnx` and `numpy` in the virtual environment. Obtain an open segmentation and embedding model from the official [sherpa-onnx diarization examples](https://github.com/k2-fsa/sherpa-onnx/blob/master/python-api-examples/offline-speaker-diarization.py); check each model's license, not just the runtime license. The previous 3D-Speaker embedding recommendation is withdrawn under the non-Chinese-model preference. No replacement speaker model has yet been qualified. The generic adapter accepts explicit local paths and does not enforce their origin; leave it unused until the chosen segmentation and embedding weights have both been reviewed. Record exact versions/hashes for deployment.
 
 ```powershell
 python -m oselp diarize round1.wav --segmentation C:\models\segmentation.onnx --embedding C:\models\speaker-embedding.onnx --out data\turns.json

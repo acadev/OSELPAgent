@@ -7,7 +7,8 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 from oselp.core import Store,Ollama,validate
-p=argparse.ArgumentParser();p.add_argument('--model',default='qwen3:1.7b');p.add_argument('--out',default='exports/model-benchmark.json');args=p.parse_args()
+from oselp.models import DEFAULT_MODEL, TEXT_MODELS
+p=argparse.ArgumentParser();p.add_argument('--model',default=DEFAULT_MODEL,choices=list(TEXT_MODELS));p.add_argument('--out',default='exports/model-benchmark.json');args=p.parse_args()
 rows=json.loads(Path('examples/demo.json').read_text()); model=Ollama(args.model); results=[]
 for row in rows:
     start=time.monotonic(); result={};error=None

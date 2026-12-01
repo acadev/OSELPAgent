@@ -68,9 +68,13 @@ class WorkshopTests(unittest.TestCase):
         self.assertIn('untrusted',captured['messages'][0]['content'])
         self.assertIn(self.e['text'],captured['messages'][-1]['content'])
         self.assertNotIn('tools',captured)
+        self.assertNotIn('think',captured)
+        self.assertEqual(captured['model'],'granite3.3:2b')
     def test_only_local_inference(self):
         with self.assertRaises(ValueError):Ollama(url='https://cloud.example')
         with self.assertRaises(ValueError):Ollama(model='unapproved-model:cloud')
+        for tag in ('qwen3:0.6b','qwen3:1.7b','qwen3:4b'):
+            with self.assertRaises(ValueError):Ollama(model=tag)
 
 if __name__=='__main__': unittest.main()
 
@@ -112,3 +116,11 @@ class AdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store=Store(Path(tmp)/'db')
             with self.assertRaises(ValueError):store.import_analysis({'event_id':'absent','mode':'ollama','model':'test','ideas':[]})
+
+    def test_peer_qwen_interpretation_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=Store(Path(tmp)/'db');store.ingest(FIXTURE[0]['event'])
+            with self.assertRaises(ValueError):
+                store.import_analysis({'event_id':FIXTURE[0]['event']['id'],'mode':'ollama','model':'qwen3:1.7b',**FIXTURE[0]['analysis']})
+    def test_alternative_local_model(self):
+        self.assertEqual(Ollama('smollm2:1.7b').model,'smollm2:1.7b')

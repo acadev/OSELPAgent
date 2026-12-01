@@ -7,6 +7,7 @@ import time
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
+from .models import DEFAULT_MODEL, TEXT_MODELS
 
 PATH = {
     'Protect': 'Preserve nationally important capabilities that are hard to recreate and have few alternatives.',
@@ -114,6 +115,8 @@ class Store:
         for field in ('event_id','mode','model'):
             if not isinstance(a.get(field),str): raise ValueError('Invalid analysis metadata')
         if a['mode'] not in ('ollama','fixture'): raise ValueError('Invalid analysis mode')
+        if a['mode']=='ollama' and a['model'] not in TEXT_MODELS:
+            raise ValueError('Peer analysis uses a text model outside the current policy')
         with self.connect() as c:
             row=c.execute('SELECT body FROM events WHERE id=?',(a['event_id'],)).fetchone()
             if not row: raise ValueError('Peer analysis has no original observation')
@@ -162,12 +165,12 @@ def validate(result,e):
 
 
 class Ollama:
-    def __init__(self,model='qwen3:1.7b',url='http://127.0.0.1:11434'):
+    def __init__(self,model=DEFAULT_MODEL,url='http://127.0.0.1:11434'):
         # Inference stays on this computer. The app has no cloud model fallback.
         if url not in ('http://127.0.0.1:11434','http://localhost:11434'):
             raise ValueError('Use a local Ollama endpoint')
-        if model not in {'qwen3:0.6b','qwen3:1.7b','qwen3:4b'}:
-            raise ValueError('Use an approved local Qwen3 tag; cloud-routed models are not allowed')
+        if model not in TEXT_MODELS:
+            raise ValueError('Use an approved local IBM Granite or Hugging Face SmolLM2 tag; Qwen and cloud-routed names are not permitted')
         self.model,self.url=model,url
 
     def extract(self,e):
@@ -189,7 +192,7 @@ class Ollama:
             messages.extend([{'role':'user','content':json.dumps({'observation_text':text})},
                              {'role':'assistant','content':json.dumps({'ideas':[idea]})}])
         messages.append({'role':'user','content':json.dumps({'observation_text':e['text']})})
-        payload={'model':self.model,'stream':False,'think':False,'keep_alive':0,
+        payload={'model':self.model,'stream':False,'keep_alive':0,
                  'format':wire_schema,'options':{'temperature':0,'num_ctx':4096,'num_predict':900,'num_thread':4},
                  'messages':messages}
         req=urllib.request.Request(self.url+'/api/chat',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
@@ -251,7 +254,7 @@ def snapshot(store):
         r=statuses.get(key,{})
         selected=sorted([c for c in cards if c['id'] in t['card_ids']],key=lambda c:c['id'])[:8]
         payload=[{k:c[k] for k in ('id','table','topic','quote')} for c in selected]
-        current_digest=stable_id([r.get('model'),'review-v3',payload])
+        current_digest=stable_id([r.get('model'),'review-v4',payload])
         if r.get('ok') and r.get('digest')==current_digest:
             t['review']=r['review']
             t['review_model']=r['model']

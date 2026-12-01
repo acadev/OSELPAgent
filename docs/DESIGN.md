@@ -54,12 +54,12 @@ These are **planning estimates**, not measured Dell resource consumption. Disk s
 | Component | Initial choice | Planning allowance |
 |---|---|---|
 | Windows and normal services | Windows 11, minimal background apps | 3–4 GB RAM |
-| Local text model | Qwen3 1.7B, Ollama quantized tag, 4096 context | Roughly 1.8–2.8 GB including runtime/context, to measure |
+| Local text model | IBM Granite 3.3 2B, Ollama quantized tag, 4096 context | Roughly 1.8–2.8 GB including runtime/context, to measure |
 | Audio transcription | whisper.cpp base.en, CPU, four threads | Roughly 0.4–0.8 GB, to measure |
 | Dashboard and Python | One lightweight browser tab, standard library service | Roughly 0.3–0.7 GB, to measure |
 | Diarization or OCR | Batch separately where possible | Additional usage unknown until pilot |
 
-The estimated envelope is tight and can exceed available memory on a busy Windows installation. Start with one model worker and base.en, unload LLM weights between calls, and avoid simultaneous diarization. Integrated graphics is not assumed to accelerate the model. Qwen3 0.6B can be tested as a lower-resource candidate but its quality is unverified. A larger 4B model may improve extraction but is not qualified for this laptop; do not adopt it without measuring memory and sustained throughput. A 16 GB memory upgrade would provide useful headroom if available, but the initial design does not require purchasing it.
+The estimated envelope is tight and can exceed available memory on a busy Windows installation. Start with one model worker and base.en, unload LLM weights between calls, and avoid simultaneous diarization. Integrated graphics is not assumed to accelerate the model. Hugging Face SmolLM2 1.7B is a permitted comparison candidate but is untested. The prior Qwen choices are no longer permitted. The RAM allowances above have not been remeasured for Granite and must not be treated as qualification of the replacement. A 16 GB memory upgrade would provide useful headroom if available, but the initial design does not require purchasing it.
 
 Suggested initial cadence: 30-second audio chunks, continuous capture, summaries as the queue permits, 20-second relay polling, and at most two new peer reviews per worker cycle. These are settings, not latency guarantees. Whisper segments may be much shorter than chunks, producing too many model calls; measure sustained backlog and then batch adjacent same-speaker segments before a larger pilot. An offline backlog is acceptable for a prototype but must be visible to the operator. Prioritize source capture over live animation.
 
@@ -73,3 +73,5 @@ PCM16 mono 16 kHz audio uses about 115 MB/hour/table (decimal). Ten tables for t
 4. Add streaming speaker clustering with stable identities within a table/round, plus revision reconciliation with live unknown-speaker observations.
 5. Add merged narrative summaries only if they preserve dissent and links to individual evidence.
 6. Add automatic board photography or stronger local OCR if the physical sticky-note trial justifies it.
+
+The non-Chinese text-model policy and unresolved speaker-model provenance are documented in [MODEL_POLICY.md](MODEL_POLICY.md). Archived Qwen results remain historical evidence and are not a fallback for new analysis. Use a new database when switching models.
