@@ -6,6 +6,19 @@ The target is the specified Windows 11 Dell Core 5 120U laptop with 8 GB RAM. Th
 
 For the complete Windows eight-table deployment, Wi-Fi tests, operating procedures, pitfalls, and recovery options, see [Windows workshop setup and fallback guide](README_WINDOWS_WORKSHOP.md).
 
+## Collective overview and connected idea cards
+
+The dashboard now opens with a cumulative phrase cloud, subject-by-table matrix, topic coverage, and source-linked reflection points. Switch between Overview, Idea cards, PATH board, comparisons and source records without losing scope. Pause display updates holds the underlying data while capture continues. Phrase size counts distinct tables discussing a subject, not votes or agreement.
+
+Try the eight-table scripted director demo (use a new database):
+
+```powershell
+python -m oselp --db data/director-demo.sqlite3 demo --eight-tables
+python -m oselp --db data/director-demo.sqlite3 serve --port 8767 --roster examples/demo-eight-roster.json
+```
+
+Open **http://localhost:8767**. For real eight-table coverage, edit `examples/workshop-eight-tables.json` and pass it to the coordinator using `serve --roster`. Its session/table IDs must match the recorders. See the [visual analytics operating guide](docs/VISUAL_ANALYTICS.md) for source-counting rules, view controls, holds, and limitations. No additional LLM calls are required.
+
 ## Start the demonstration
 
 From this directory, with Python 3.11 or newer:
@@ -15,7 +28,7 @@ python -m oselp --db data/demo.sqlite3 demo
 python -m oselp --db data/demo.sqlite3 serve
 ```
 
-Open **http://127.0.0.1:8765**. Alternatively run `scripts/start-demo.ps1`. The demonstration has three tables, 13 observations, two rounds, anonymous speakers, two sticky notes, disagreement, and connections across topics. The banner explicitly identifies scripted summaries; no model is needed. Use the view selector for PATH, idea flow, individual voices, table digests, or source observations. Expand cards to inspect evidence. Session, topic, and round filters prevent accidental pooling. The JSON export contains sources and interpretations.
+Open **http://127.0.0.1:8765**. Alternatively run `scripts/start-demo.ps1`. The demonstration has three tables, 13 observations, two rounds, anonymous speakers, two sticky notes, disagreement, and connections across topics. The banner explicitly identifies scripted summaries; no model is needed. Use the view selector for the collective overview, idea cards, PATH, idea flow, individual voices, table digests, or source observations. Expand cards to inspect evidence. Session, topic, and round filters prevent accidental pooling. The JSON export contains sources and interpretations.
 
 ## Run actual local inference
 

@@ -23,6 +23,8 @@ The target table laptop is the Dell Pro 14 PC14250 with an Intel Core 5 120U, Wi
 
 ## What the current system does
 
+The updated [visual analytics guide](docs/VISUAL_ANALYTICS.md) covers the cumulative overview, phrase cloud, connected idea cards, and pause/resume controls. For expected eight-table coverage, add `--roster examples\workshop-eight-tables.json` to the coordinator serve command after editing that file to match the actual session and assignments.
+
 The existing webpages are a dashboard populated by new observations and summaries. The system does not generate and publish a new website for every discussion.
 
 | Capability | Current behavior and limit |
@@ -321,7 +323,7 @@ Check these on the actual Dells during a 45–60 minute run:
 | High memory/paging or missing audio | Stop optional work first. Capture reliability takes priority over live summaries. |
 | Service-alert count remains nonzero | Some status entries persist after the original incident; check their timestamp and event ID rather than treating every alert as a new failure. |
 
-Current status display is basic. It is not a complete heartbeat, audio-level meter, per-table lag monitor, or authoritative session clock. A page being open does not prove a table is still recording. Source-relative audio times cannot alone measure cross-table end-to-end latency; use a human timing log in the rehearsal.
+Current status display is basic. It is not a complete heartbeat, audio-level meter, per-table lag monitor, or authoritative session clock. A page being open does not prove a table is still recording. Display pause/inspection can also intentionally hold an older record; use Resume live before interpreting freshness. Source-relative audio times cannot alone measure cross-table end-to-end latency; use a human timing log in the rehearsal.
 
 ## Stop recover and change rounds
 
@@ -367,7 +369,7 @@ After the final round: stop capture, run recovery, allow the worker to finish, a
 | Table has no visible cards | Wrong session/round/topic filter, wrong worker table ID, worker pending/failing, different DB path | Check filters and command paths. Inspect Source observations before assuming capture failed. |
 | No cross-table connections | Only one table arrived, different round/session IDs, no grounded shared concept | Verify contributions and identifiers. Do not fabricate links to make the visualization look collaborative. |
 | Duplicate spoken/sticky ideas or historical demo content | Two source modalities or reused database | Keep provenance, start a fresh database for the real event, and reconcile distinct ideas manually. Cards are not participant votes. |
-| Slow sync/dashboard after a long run | Full history exchanged repeatedly; all observations/cards returned and rendered | Test full-event volume. Incremental sync and bounded dashboard rendering are not implemented. If they fail, retain local records and produce the collective view after the session. |
+| Slow sync/dashboard after a long run | Full history exchanged repeatedly; full-history relay traffic or large requested source views | Test full-event volume. The overview now uses cached aggregates and bounded card pages, but incremental peer sync is not implemented. If they fail, retain local records and produce the collective view after the session. |
 | OCR wrong or handwriting unreadable | Tesseract limits, poor photo, whole-board input | Keep numbered original notes/photos and transcribe manually after the event. Do not silently treat OCR as verified. |
 | Coordinator fails | Laptop/server/network loss | Local capture and workers continue. Restore it or start another coordinator and repoint sync processes; unchanged records can be resent. Live collective projection pauses until recovery. |
 
@@ -459,7 +461,7 @@ Choose the demonstration level honestly:
 3. **Delayed synthesis:** retain audio/transcripts locally and generate collective summaries after processing catches up or after manual transfer.
 4. **Human-led fallback:** conventional notes and numbered stickies preserve outcomes when capture or model quality is inadequate. AI outputs are supplementary drafts.
 
-Before the workshop, improvements most likely to matter at eight-table scale are incremental synchronization, a bounded dashboard view, per-table freshness/backlog monitoring, reliable recorder shutdown/partial-chunk recovery, automatic round metadata handling, and validated live speaker tracking. These are development needs, not features enabled by the commands above.
+Before the workshop, improvements most likely to matter at eight-table scale are incremental synchronization, richer per-table freshness/backlog monitoring, reliable recorder shutdown/partial-chunk recovery, automatic round metadata handling, and validated live speaker tracking. These are development needs, not features enabled by the commands above.
 
 ## Mac single-laptop equivalent
 

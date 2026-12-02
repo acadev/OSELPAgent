@@ -8,3 +8,4 @@ models/
 *.sqlite3*
 .env
 .local/
+node_modules/

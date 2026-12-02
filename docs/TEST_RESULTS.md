@@ -59,3 +59,13 @@ The default is now IBM Granite 3.3 2B, with Hugging Face SmolLM2 1.7B as a permi
 | Median extraction call time | 1.595 seconds on the development Mac |
 
 Raw local results are in `exports/granite-benchmark.json`. These are developer-authored synthetic examples, not an independent accuracy evaluation. Granite did not uniformly outperform Qwen: it matched one more provisional PATH label but fewer stance labels. Semantic inspection also found a changed relationship in one summary (choosing an agreement became agreeing to a mission). The default changes to meet the model-publisher preference, not because this establishes superior quality or security. Reviewer outputs remain experimental and hidden by default. SmolLM2 has not been benchmarked here. The actual HTTP relay regression check also passed after the policy change. Dell performance, production readiness, and security clearance remain unestablished.
+
+## December 2 collective overview and connected views
+
+The dashboard now provides source-grounded cumulative analytics, connected idea cards, roster-aware table coverage, a phrase cloud and accessible ranked alternative, table/topic comparisons, and pause/resume with retained evidence. New phrase analytics add no model calls.
+
+Current automated checks: 37 Python tests and 8 JavaScript tests pass. The JavaScript checks include browserless execution of the real application module, view/filter transitions, theme-to-card evidence navigation, inspection holds, explicit pause across views, resumed updates, pagination, safe insertion of HTML-looking source text, and missing-table display. Authenticated HTTP integration additionally checks compact analytics, frozen source records and explicit presentation release while the legacy relay/recovery checks continue to pass.
+
+A synthetic repeated-text load with 5,000 observations/cards on the development Mac took approximately 0.126 seconds to build the source index and 0.016 seconds for an overview query; the overview response was about 7.5 KB. This is not a diverse-language benchmark or a Dell/network/browser performance qualification. Candidate phrase indexing and returned evidence are bounded.
+
+Native browser inspection could not run because the computer-use browser host was unavailable. No visual layout, screenshot, native accessibility or Windows projection verification is claimed. The browserless DOM tests do not replace that check. Live speaker tracking and model semantic quality limitations remain unchanged. See [the visual analytics guide](VISUAL_ANALYTICS.md).

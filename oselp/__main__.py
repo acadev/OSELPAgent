@@ -11,10 +11,10 @@ def main():
     p=argparse.ArgumentParser(description='Silent local PATH workshop agents')
     p.add_argument('--db',default='data/workshop.sqlite3')
     sub=p.add_subparsers(dest='cmd',required=True)
-    a=sub.add_parser('demo'); a.add_argument('--reset',action='store_true',help='Use a new empty DB instead; never deletes data')
+    a=sub.add_parser('demo'); a.add_argument('--eight-tables',action='store_true',help='Load the director overview fixture'); a.add_argument('--reset',action='store_true',help='Use a new empty DB instead; never deletes data')
     a=sub.add_parser('ingest'); a.add_argument('file')
     a=sub.add_parser('worker'); a.add_argument('--model',default=DEFAULT_MODEL,choices=list(TEXT_MODELS)); a.add_argument('--once',action='store_true'); a.add_argument('--interval',type=int,default=15); a.add_argument('--review',action='store_true'); a.add_argument('--table',help='Analyze only this table; coordinator may omit')
-    a=sub.add_parser('serve'); a.add_argument('--host',default='127.0.0.1'); a.add_argument('--port',type=int,default=8765)
+    a=sub.add_parser('serve'); a.add_argument('--host',default='127.0.0.1'); a.add_argument('--port',type=int,default=8765); a.add_argument('--roster',help='JSON session and expected table/topic assignments')
     a=sub.add_parser('sync'); a.add_argument('--peer',action='append',required=True); a.add_argument('--once',action='store_true'); a.add_argument('--interval',type=int,default=20)
     a=sub.add_parser('export'); a.add_argument('--out',default='exports/snapshot.json')
     for cmd in ('transcribe','record','sticky','sticky-watch'):
@@ -35,7 +35,7 @@ def main():
     args=p.parse_args(); store=Store(args.db)
     if args.cmd=='demo':
         if args.reset: p.error('Choose a fresh --db path for a clean demo')
-        fixture=Path(__file__).resolve().parent.parent/'examples/demo.json'
+        fixture=Path(__file__).resolve().parent.parent/('examples/demo-eight-tables.json' if args.eight_tables else 'examples/demo.json')
         for row in json.loads(fixture.read_text()):
             store.ingest(row['event']); store.save_analysis(row['event'],row['analysis'],'fixture','scripted demonstration',0)
         print('Loaded scripted demo, not model output. Run serve to view.')
@@ -54,7 +54,11 @@ def main():
             time.sleep(max(1,args.interval))
     elif args.cmd=='serve':
         from .server import serve
-        serve(store,args.host,args.port,os.environ.get('OSELP_TOKEN'))
+        roster=None
+        if args.roster:
+            from .analytics import load_roster
+            roster=load_roster(json.loads(Path(args.roster).read_text(encoding='utf-8')))
+        serve(store,args.host,args.port,os.environ.get('OSELP_TOKEN'),roster)
     elif args.cmd=='sync':
         from .sync import exchange
         while True:

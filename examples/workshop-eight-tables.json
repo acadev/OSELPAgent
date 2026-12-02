@@ -1,0 +1,37 @@
+{
+  "session": "OSELP-LIVE",
+  "tables": [
+    {
+      "table": "T01",
+      "topic": "OPEX"
+    },
+    {
+      "table": "T02",
+      "topic": "OPEX"
+    },
+    {
+      "table": "T03",
+      "topic": "OPEX"
+    },
+    {
+      "table": "T04",
+      "topic": "Workforce"
+    },
+    {
+      "table": "T05",
+      "topic": "Workforce"
+    },
+    {
+      "table": "T06",
+      "topic": "Workforce"
+    },
+    {
+      "table": "T07",
+      "topic": "PPP"
+    },
+    {
+      "table": "T08",
+      "topic": "PPP"
+    }
+  ]
+}

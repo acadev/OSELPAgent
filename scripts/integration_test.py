@@ -38,6 +38,25 @@ with tempfile.TemporaryDirectory() as tmp:
         try:urllib.request.urlopen(req);raise AssertionError('Foreign origin accepted')
         except urllib.error.HTTPError as e:assert e.code==403
         js=urllib.request.urlopen(url+'/app.js').read();assert b'innerHTML' not in js
+        assert urllib.request.urlopen(url+'/state.mjs').headers.get_content_type()=='text/javascript'
+        def get(path):
+            request=urllib.request.Request(url+path,headers={'Authorization':'Bearer test-only-token'})
+            with urllib.request.urlopen(request) as response:return json.load(response)
+        old=get('/api/insights?view=overview')
+        assert old['scope']['round']=='All' and old['scope']['source']=='audio'
+        revision=old['revision']
+        added={**rows[3]['event'],'id':'http-added-event'}
+        request=urllib.request.Request(url+'/api/events',data=json.dumps([added]).encode(),headers={'Authorization':'Bearer test-only-token','Content-Type':'application/json'})
+        with urllib.request.urlopen(request) as response:json.load(response)
+        assert get('/api/revision')['revision']>revision
+        held=get('/api/insights?live=0&presentation='+old['presentation']+'&view=raw')
+        assert held['coverage']['observations']==old['coverage']['observations']
+        latest=get('/api/insights?live=1&view=raw')
+        assert latest['coverage']['observations']==old['coverage']['observations']+1
+        request=urllib.request.Request(url+'/api/release',data=json.dumps({'presentation':old['presentation']}).encode(),headers={'Authorization':'Bearer test-only-token','Content-Type':'application/json'})
+        with urllib.request.urlopen(request) as response:json.load(response)
+        try:get('/api/insights?live=0&presentation='+old['presentation']);raise AssertionError('Released view accepted')
+        except urllib.error.HTTPError as e:assert e.code==410
         # A new observation survives a disconnected relay and reaches the peer on retry.
         server.terminate();server.wait(timeout=5);a.ingest(rows[3]['event'])
         try:exchange(a,url,'test-only-token');raise AssertionError('Expected connection failure')
@@ -47,7 +66,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for _ in range(50):
             try:exchange(a,url,'test-only-token');break
             except urllib.error.URLError:time.sleep(.1)
-        assert len(b.events())==3
-        print('PASS: HTTP authentication, bidirectional delivery, duplicates, restart, outage recovery, content type, origin, safe DOM rendering')
+        assert len(b.events())==4
+        print('PASS: HTTP authentication, bidirectional delivery, duplicates, restart, outage recovery, content type, origin, safe DOM rendering, compact analytics, frozen evidence and explicit release')
     finally:
         server.terminate();server.wait(timeout=5)

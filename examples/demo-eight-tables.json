@@ -1,0 +1,758 @@
+[
+  {
+    "event": {
+      "id": "director-demo-001",
+      "session": "DIRECTOR-DEMO",
+      "table": "T01",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Protect independent safety judgment while simplifying procurement for low-risk work.",
+      "source": "audio",
+      "start": 18,
+      "end": 32,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Protect independent safety judgment while simplifying procurement for low-risk work.",
+          "quote": "Protect independent safety judgment while simplifying procurement for low-risk work.",
+          "path": "Protect",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-002",
+      "session": "DIRECTOR-DEMO",
+      "table": "T01",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Redirect duplicate reporting effort into maintenance training and supervised practice.",
+      "source": "audio",
+      "start": 36,
+      "end": 50,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Redirect duplicate reporting effort into maintenance training and supervised practice.",
+          "quote": "Redirect duplicate reporting effort into maintenance training and supervised practice.",
+          "path": "Halt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-003",
+      "session": "DIRECTOR-DEMO",
+      "table": "T01",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Shared instrumentation needs clear facility access and trained operators.",
+      "source": "audio",
+      "start": 54,
+      "end": 68,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Shared instrumentation needs clear facility access and trained operators.",
+          "quote": "Shared instrumentation needs clear facility access and trained operators.",
+          "path": "Transform",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-004",
+      "session": "DIRECTOR-DEMO",
+      "table": "T02",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Adapt procurement so low-risk purchases move faster with independent cost verification.",
+      "source": "audio",
+      "start": 72,
+      "end": 86,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Adapt procurement so low-risk purchases move faster with independent cost verification.",
+          "quote": "Adapt procurement so low-risk purchases move faster with independent cost verification.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-005",
+      "session": "DIRECTOR-DEMO",
+      "table": "T02",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Halt duplicate reports, but retain the evidence needed for accountability.",
+      "source": "audio",
+      "start": 90,
+      "end": 104,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Halt duplicate reports, but retain the evidence needed for accountability.",
+          "quote": "Halt duplicate reports, but retain the evidence needed for accountability.",
+          "path": "Halt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-006",
+      "session": "DIRECTOR-DEMO",
+      "table": "T02",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Shared instrumentation could improve access without duplicating equipment.",
+      "source": "audio",
+      "start": 108,
+      "end": 122,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Shared instrumentation could improve access without duplicating equipment.",
+          "quote": "Shared instrumentation could improve access without duplicating equipment.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-007",
+      "session": "DIRECTOR-DEMO",
+      "table": "T03",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Transform work planning to align maintenance schedules and workforce availability.",
+      "source": "audio",
+      "start": 126,
+      "end": 140,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Transform work planning to align maintenance schedules and workforce availability.",
+          "quote": "Transform work planning to align maintenance schedules and workforce availability.",
+          "path": "Transform",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-008",
+      "session": "DIRECTOR-DEMO",
+      "table": "T03",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "I worry that removing safety reviews would weaken independent judgment.",
+      "source": "audio",
+      "start": 144,
+      "end": 158,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "I worry that removing safety reviews would weaken independent judgment.",
+          "quote": "I worry that removing safety reviews would weaken independent judgment.",
+          "path": "Unresolved",
+          "stance": "concern",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-009",
+      "session": "DIRECTOR-DEMO",
+      "table": "T03",
+      "topic": "OPEX",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Shared instrumentation requires a funded maintenance and recovery plan.",
+      "source": "audio",
+      "start": 162,
+      "end": 176,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Shared instrumentation requires a funded maintenance and recovery plan.",
+          "quote": "Shared instrumentation requires a funded maintenance and recovery plan.",
+          "path": "Protect",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-010",
+      "session": "DIRECTOR-DEMO",
+      "table": "T04",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Protect supervised practice and mentorship as automation changes early-career learning.",
+      "source": "audio",
+      "start": 180,
+      "end": 194,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Protect supervised practice and mentorship as automation changes early-career learning.",
+          "quote": "Protect supervised practice and mentorship as automation changes early-career learning.",
+          "path": "Protect",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-011",
+      "session": "DIRECTOR-DEMO",
+      "table": "T04",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Create shared apprenticeships with industry and provide funded training time.",
+      "source": "audio",
+      "start": 198,
+      "end": 212,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Create shared apprenticeships with industry and provide funded training time.",
+          "quote": "Create shared apprenticeships with industry and provide funded training time.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-012",
+      "session": "DIRECTOR-DEMO",
+      "table": "T04",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "I disagree with treating automation as a substitute for developing expert judgment.",
+      "source": "audio",
+      "start": 216,
+      "end": 230,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "I disagree with treating automation as a substitute for developing expert judgment.",
+          "quote": "I disagree with treating automation as a substitute for developing expert judgment.",
+          "path": "Unresolved",
+          "stance": "disagreement",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-013",
+      "session": "DIRECTOR-DEMO",
+      "table": "T05",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Preserve institutional knowledge by funding overlap before experts retire.",
+      "source": "audio",
+      "start": 234,
+      "end": 248,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Preserve institutional knowledge by funding overlap before experts retire.",
+          "quote": "Preserve institutional knowledge by funding overlap before experts retire.",
+          "path": "Protect",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-014",
+      "session": "DIRECTOR-DEMO",
+      "table": "T05",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Shared instrumentation should include training access for technicians across laboratories.",
+      "source": "audio",
+      "start": 252,
+      "end": 266,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Shared instrumentation should include training access for technicians across laboratories.",
+          "quote": "Shared instrumentation should include training access for technicians across laboratories.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-015",
+      "session": "DIRECTOR-DEMO",
+      "table": "T05",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Workforce exchanges need continuity plans for institutional knowledge.",
+      "source": "audio",
+      "start": 270,
+      "end": 284,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Workforce exchanges need continuity plans for institutional knowledge.",
+          "quote": "Workforce exchanges need continuity plans for institutional knowledge.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-016",
+      "session": "DIRECTOR-DEMO",
+      "table": "T06",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Scale apprenticeships and supervised practice for mission-critical technical roles.",
+      "source": "audio",
+      "start": 288,
+      "end": 302,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Scale apprenticeships and supervised practice for mission-critical technical roles.",
+          "quote": "Scale apprenticeships and supervised practice for mission-critical technical roles.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-017",
+      "session": "DIRECTOR-DEMO",
+      "table": "T06",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "I worry that staff exchanges will fail unless mentorship time is explicitly funded.",
+      "source": "audio",
+      "start": 306,
+      "end": 320,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "I worry that staff exchanges will fail unless mentorship time is explicitly funded.",
+          "quote": "I worry that staff exchanges will fail unless mentorship time is explicitly funded.",
+          "path": "Unresolved",
+          "stance": "concern",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-018",
+      "session": "DIRECTOR-DEMO",
+      "table": "T06",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Automation should release time for learning rather than remove entry-level practice.",
+      "source": "audio",
+      "start": 324,
+      "end": 338,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Automation should release time for learning rather than remove entry-level practice.",
+          "quote": "Automation should release time for learning rather than remove entry-level practice.",
+          "path": "Transform",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-019",
+      "session": "DIRECTOR-DEMO",
+      "table": "T07",
+      "topic": "PPP",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Partnerships need continuity plans that preserve public expertise when a company exits.",
+      "source": "audio",
+      "start": 342,
+      "end": 356,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Partnerships need continuity plans that preserve public expertise when a company exits.",
+          "quote": "Partnerships need continuity plans that preserve public expertise when a company exits.",
+          "path": "Transform",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-020",
+      "session": "DIRECTOR-DEMO",
+      "table": "T07",
+      "topic": "PPP",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Use a short mission and complementarity screen before choosing an agreement.",
+      "source": "audio",
+      "start": 360,
+      "end": 374,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Use a short mission and complementarity screen before choosing an agreement.",
+          "quote": "Use a short mission and complementarity screen before choosing an agreement.",
+          "path": "Transform",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-021",
+      "session": "DIRECTOR-DEMO",
+      "table": "T07",
+      "topic": "PPP",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Shared instrumentation can connect workforce training with access to public capabilities.",
+      "source": "audio",
+      "start": 378,
+      "end": 392,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Shared instrumentation can connect workforce training with access to public capabilities.",
+          "quote": "Shared instrumentation can connect workforce training with access to public capabilities.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-022",
+      "session": "DIRECTOR-DEMO",
+      "table": "T08",
+      "topic": "PPP",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Protect independent technical judgment even when a partner funds the work.",
+      "source": "audio",
+      "start": 396,
+      "end": 410,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Protect independent technical judgment even when a partner funds the work.",
+          "quote": "Protect independent technical judgment even when a partner funds the work.",
+          "path": "Protect",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-023",
+      "session": "DIRECTOR-DEMO",
+      "table": "T08",
+      "topic": "PPP",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "I worry that a new partnership screen could become another approval layer.",
+      "source": "audio",
+      "start": 414,
+      "end": 428,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "I worry that a new partnership screen could become another approval layer.",
+          "quote": "I worry that a new partnership screen could become another approval layer.",
+          "path": "Unresolved",
+          "stance": "concern",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-024",
+      "session": "DIRECTOR-DEMO",
+      "table": "T08",
+      "topic": "PPP",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Workforce exchanges with partners need a plan to retain institutional knowledge.",
+      "source": "audio",
+      "start": 432,
+      "end": 446,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Workforce exchanges with partners need a plan to retain institutional knowledge.",
+          "quote": "Workforce exchanges with partners need a plan to retain institutional knowledge.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-025",
+      "session": "DIRECTOR-DEMO",
+      "table": "T04",
+      "topic": "Workforce",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unattributed",
+      "text": "Fund mentorship and training time rather than measuring participation alone.",
+      "source": "sticky",
+      "start": 450,
+      "end": 464,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Fund mentorship and training time rather than measuring participation alone.",
+          "quote": "Fund mentorship and training time rather than measuring participation alone.",
+          "path": "Adapt",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-026",
+      "session": "DIRECTOR-DEMO",
+      "table": "T07",
+      "topic": "PPP",
+      "round": "1",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unattributed",
+      "text": "Require a continuity plan for critical public capabilities.",
+      "source": "sticky",
+      "start": 468,
+      "end": 482,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Require a continuity plan for critical public capabilities.",
+          "quote": "Require a continuity plan for critical public capabilities.",
+          "path": "Transform",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-027",
+      "session": "DIRECTOR-DEMO",
+      "table": "T02",
+      "topic": "OPEX",
+      "round": "2",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Do not halt safety reviews. Target redundant reporting instead.",
+      "source": "audio",
+      "start": 486,
+      "end": 500,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Do not halt safety reviews. Target redundant reporting instead.",
+          "quote": "Do not halt safety reviews. Target redundant reporting instead.",
+          "path": "Protect",
+          "stance": "disagreement",
+          "concepts": []
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "id": "director-demo-028",
+      "session": "DIRECTOR-DEMO",
+      "table": "T06",
+      "topic": "Workforce",
+      "round": "2",
+      "question": "Illustrative workshop question; final themes pending",
+      "speaker": "unknown",
+      "text": "Protect institutional knowledge while expanding workforce exchanges.",
+      "source": "audio",
+      "start": 504,
+      "end": 518,
+      "attribution": "scripted, not recognized"
+    },
+    "analysis": {
+      "ideas": [
+        {
+          "summary": "Protect institutional knowledge while expanding workforce exchanges.",
+          "quote": "Protect institutional knowledge while expanding workforce exchanges.",
+          "path": "Protect",
+          "stance": "proposal",
+          "concepts": []
+        }
+      ]
+    }
+  }
+]

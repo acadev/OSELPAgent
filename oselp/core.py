@@ -6,6 +6,7 @@ import sqlite3
 import time
 import urllib.request
 from collections import defaultdict
+from contextlib import contextmanager
 from pathlib import Path
 from .models import DEFAULT_MODEL, TEXT_MODELS
 
@@ -76,10 +77,37 @@ class Store:
             CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS analyses(event_id TEXT PRIMARY KEY, body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS status(key TEXT PRIMARY KEY, body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS receipts(event_id TEXT PRIMARY KEY, received_at REAL NOT NULL);
+            CREATE TABLE IF NOT EXISTS revision(id INTEGER PRIMARY KEY, value INTEGER NOT NULL);
+            INSERT OR IGNORE INTO revision VALUES (1,0);
+            INSERT OR IGNORE INTO revision VALUES (2,0);
             ''')
+            for table in ('events','analyses','status'):
+                for operation in ('INSERT','UPDATE','DELETE'):
+                    if table == 'status':
+                        c.execute(f'DROP TRIGGER IF EXISTS rev_status_{operation}')
+                    index=2 if table == 'status' else 1
+                    c.execute(f'CREATE TRIGGER IF NOT EXISTS rev_{table}_{operation} AFTER {operation} ON {table} BEGIN UPDATE revision SET value=value+1 WHERE id={index}; END')
+                    if table == 'status':
+                        ref='OLD' if operation == 'DELETE' else 'NEW'
+                        c.execute(f"CREATE TRIGGER IF NOT EXISTS rev_review_{operation} AFTER {operation} ON status WHEN {ref}.key LIKE 'review:%' BEGIN UPDATE revision SET value=value+1 WHERE id=1; END")
 
+    def revision(self):
+        with self.connect() as c:
+            return c.execute('SELECT value FROM revision WHERE id=1').fetchone()[0]
+
+    def receipts(self):
+        with self.connect() as c:
+            return dict(c.execute('SELECT event_id,received_at FROM receipts'))
+
+    @contextmanager
     def connect(self):
-        return sqlite3.connect(self.path,timeout=30)
+        connection=sqlite3.connect(self.path,timeout=30)
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
 
     def ingest(self, event):
         e = dict(event)
@@ -100,6 +128,8 @@ class Store:
             old=c.execute('SELECT body FROM events WHERE id=?',(e['id'],)).fetchone()
             if old and old[0]!=body: raise ValueError('Conflicting event ID; original retained')
             c.execute('INSERT OR IGNORE INTO events VALUES (?,?)',(e['id'],body))
+            if not old:
+                c.execute('INSERT OR IGNORE INTO receipts VALUES (?,?)',(e['id'],time.time()))
         return e['id']
 
     def events(self):
@@ -258,7 +288,8 @@ def snapshot(store):
         if r.get('ok') and r.get('digest')==current_digest:
             t['review']=r['review']
             t['review_model']=r['model']
-    return {'events':events,'cards':sorted(cards,key=lambda c:(c['session'],c['round'],c['start'],c['id'])),
+    return {'analyzed_event_ids':list(analyses),'fixture_event_ids':[eid for eid,a in analyses.items() if a['mode']=='fixture'],
+            'events':events,'cards':sorted(cards,key=lambda c:(c['session'],c['round'],c['start'],c['id'])),
             'themes':themes,'speaker_summaries':[{'session':k[0],'table':k[1],'round':k[2],'speaker':k[3],'card_ids':v} for k,v in speakers.items()],
             'table_summaries':[{'session':k[0],'table':k[1],'round':k[2],'card_ids':v} for k,v in tables.items()],
             'pending':len(store.pending()),'status':store.statuses(),'path':PATH,
