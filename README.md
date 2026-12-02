@@ -4,6 +4,8 @@ A working initial prototype for silent workshop observation across OPEX, Workfor
 
 The target is the specified Windows 11 Dell Core 5 120U laptop with 8 GB RAM. The core app uses Python's standard library. The default text model is IBM Granite 3.3 2B, tested on 13 synthetic observations on the development Mac; prior Qwen3 tests are historical only. Windows audio, speaker clustering, OCR quality, and Dell latency/memory remain pilot gates. This is an initial prototype, not a validated unattended workshop deployment.
 
+For the complete Windows eight-table deployment, Wi-Fi tests, operating procedures, pitfalls, and recovery options, see [Windows workshop setup and fallback guide](README_WINDOWS_WORKSHOP.md).
+
 ## Start the demonstration
 
 From this directory, with Python 3.11 or newer:
