@@ -148,7 +148,7 @@ List input devices if necessary:
 .\.venv\Scripts\python.exe -m sounddevice
 ```
 
-The recorder accepts `--device` as a device-name selector. Use a distinctive name from the list, e.g. `--device "USB Microphone"`; verify the selected device with a short recording. Do not assume a numeric string passed through this CLI is interpreted as a device index.
+The recorder accepts a device name or numeric index, e.g. `--device "USB Microphone"` or `--device 2`. Verify the selected input with the [isolated audio diagnostic](docs/AUDIO_DIAGNOSTICS.md).
 
 ### Run a local smoke test
 

@@ -40,9 +40,22 @@ def main():
     a.add_argument('--seconds',type=int,default=30,choices=range(5,121),metavar='5..120')
     a.add_argument('--dashboard',action='store_true'); a.add_argument('--port',type=int,default=8767)
     a.add_argument('--dry-run',action='store_true',help='Show resolved commands without opening the microphone or connecting')
+    a=sub.add_parser('diagnose',help='Inspect audio/transcripts, or record an isolated microphone test without an LLM')
+    a.add_argument('--table',required=True); a.add_argument('--session',default='OSELP-LIVE')
+    a.add_argument('--audio-dir'); a.add_argument('--wav'); a.add_argument('--device')
+    a.add_argument('--record-seconds',type=int,default=0,choices=range(0,61),metavar='0..60')
+    a.add_argument('--transcribe',action='store_true'); a.add_argument('--whisper-cli'); a.add_argument('--whisper-model')
     args=p.parse_args()
     if hasattr(signal,'SIGBREAK'):
         signal.signal(signal.SIGBREAK,signal.default_int_handler)
+    if args.cmd=='diagnose':
+        from .diagnostics import make_report
+        try:
+            report=make_report(args)
+            if report.get('recording_error') or report.get('transcription',{}).get('error'):
+                p.exit(2,'Diagnostic stage failed; see the report and error above.\n')
+        except (ValueError,RuntimeError,OSError) as exc: p.exit(1,str(exc)+'\n')
+        return
     if args.cmd=='table':
         from .table import build_plan,run
         try:
@@ -111,4 +124,6 @@ def main():
             watch_stickies(store,args.image,args.cli,meta,once=args.once)
         else: sticky(store,args.image,args.cli,meta,args.note_id)
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    try: main()
+    except KeyboardInterrupt: pass

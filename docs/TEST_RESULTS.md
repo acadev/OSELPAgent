@@ -36,7 +36,7 @@ Consequently, **narrative hypotheses are hidden by default** in the projection U
 
 - Windows installation and microphone device behavior on the Core 5 120U Dell.
 - Peak memory, sustained real-time throughput, power usage, thermal throttling, or queue stability on 8 GB RAM.
-- Real speech transcription with whisper.cpp; the binary was not installed in this environment.
+- Sustained live-room speech transcription on Windows. A later development-Mac file test is documented below.
 - Actual microphone recording, cross-talk, silence hallucinations, table bleed, and overlapping discussion.
 - The optional sherpa-onnx diarization adapter with downloaded model files. Runtime/model license and deployment validation remain necessary.
 - Persistent live speaker identity across audio chunks. Current mono live capture is unknown-speaker; offline round-level clustering is the implemented extension.
@@ -81,3 +81,10 @@ Automated regression results: 58 Python tests and 8 JavaScript tests pass. The D
 Actual local `granite3.3:2b` inference on nine synthetic observations spanning eight table IDs returned nine valid outputs and nine source-backed subjects. T01 changed from “neutron scattering measurements” to “cryogenic refrigeration”; other examples included battery recycling, flood forecasting, quantum error correction, antibiotic resistance surveillance, satellite debris tracking and soil carbon monitoring. Median extraction call time was 1.867 seconds on the development Mac. The reproducible probe is `scripts/probe_subjects.py`; raw results are an ignored local artifact at `exports/automatic-subject-probe.json`.
 
 These descriptive checks do not establish an independently rated subject accuracy, stable semantic synonym clustering, or improved PATH/stance accuracy. Labels can vary in granularity. The one-command supervisor, Windows console signals and audio drivers have not been physically tested on the specified Dells. Native browser/projection inspection and sustained eight-table throughput remain rehearsal gates. There is no added cloud/model fallback or new diarization claim. See [the automatic-table guide](../README_AUTOMATIC_TABLES.md).
+
+## December 8 audio diagnostics
+
+- **70 Python tests passed**, including synthetic audio levels, clipping/format checks, numeric device selection, read-only database inspection, isolated recording with a mocked input, and explicit Whisper failure/timeout/empty-output handling.
+- An actual local whisper.cpp `base.en` run on the bundled public 11-second JFK WAV emitted one correct source observation in 0.38 seconds on the development Mac. The diagnostic measured -16.9 dBFS RMS and -2.1 dBFS peak. Its separate diagnostic database did not feed the workshop.
+- The first sandboxed run failed in Metal initialization; the retained error/log exposed that failure. A permitted rerun succeeded. This does not validate Windows runtime files or Dell performance.
+- No user microphone or live table discussion was recorded for this verification.

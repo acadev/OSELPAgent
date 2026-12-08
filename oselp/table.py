@@ -23,6 +23,12 @@ def resolve_file(override, candidates, description):
     raise ValueError(f'{description} not found. Install it or supply an explicit path. Checked: '+', '.join(str(p) for p in ([override] if override else candidates)))
 
 
+def resolve_speech(cli=None, model=None):
+    executable=resolve_file(cli,['tools/whisper/whisper-cli.exe','.local/whisper.cpp/build/bin/whisper-cli','whisper-cli'],'Whisper executable')
+    weights=resolve_file(model,['models/ggml-base.en.bin','.local/whisper.cpp/models/ggml-base.en.bin'],'Whisper model')
+    return executable,weights
+
+
 def build_plan(args):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,31}', args.table):
         raise ValueError('Use a table identifier such as T01 (letters, digits, hyphens, underscores; at most 32 characters)')
@@ -34,8 +40,7 @@ def build_plan(args):
         u = urlsplit(args.controller)
         if u.scheme not in ('http','https') or not u.hostname or u.username or u.password or u.query or u.fragment or u.path not in ('','/'):
             raise ValueError('Controller must be an http(s) server URL without credentials or an API path')
-    cli = resolve_file(args.whisper_cli, ['tools/whisper/whisper-cli.exe', '.local/whisper.cpp/build/bin/whisper-cli', 'whisper-cli'], 'Whisper executable')
-    speech = resolve_file(args.whisper_model, ['models/ggml-base.en.bin', '.local/whisper.cpp/models/ggml-base.en.bin'], 'Whisper model')
+    cli,speech=resolve_speech(args.whisper_cli,args.whisper_model)
     db = str(Path(args.db or f'data/table-{args.table}.sqlite3').resolve())
     session_dir = re.sub(r'[^A-Za-z0-9_-]','_',args.session)
     directory = str(Path(f'data/audio/{session_dir}/{args.table}').resolve())

@@ -158,3 +158,5 @@ python -m oselp --db data/table1.sqlite3 export --out exports\table1.json
 The integration test binds temporary localhost port 18765 and tests actual HTTP sync, token rejection, duplicate messages, analysis sharing, restart, outage recovery, content-type and Origin checks. The model probe needs running local Ollama and uses the 13 synthetic examples. It measures provisional label agreement, structure, and latency, not independent human-rated summary quality. See [testing results](docs/TEST_RESULTS.md), [design and hardware limits](docs/DESIGN.md), and [the room pilot and comparison protocol](docs/PILOT.md).
 
 Recordings and transcripts are local sensitive workshop records. Organizers should notify attendees of recording and AI processing before the workshop and apply the event's retention and access policy. There is no participant interruption or consent dialog from the agents during discussion. Raw recordings, photos, and the internal report are not included in shared source code.
+
+Missing or sparse Source observations? Use the [audio and transcript diagnostic guide](docs/AUDIO_DIAGNOSTICS.md).

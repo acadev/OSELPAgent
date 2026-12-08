@@ -191,3 +191,5 @@ Stop old processes, update every laptop and the controller to the same commit, a
 Current checks include automatic-topic ingestion, source grounding, subject changes within one table, multiple subjects within one observation, local lexical discovery, table-only rosters, relay propagation, supervisor failure cleanup, final partial-chunk recovery, and browserless dynamic-subject UI tests. Actual local Granite was tested on nine synthetic observations spanning eight tables and unfamiliar scientific subject areas; all nine returned valid source-backed subjects, with approximately 1.867 seconds median call time on the development Mac. This is not an independent subject-accuracy study or a Dell throughput measurement.
 
 Windows console signals, real microphone/drivers, the one-command supervisor on physical Dells, sustained eight-table throughput, and native projector/browser layout still need rehearsal. Previously established voice-attribution and security limits remain.
+
+Missing or sparse Source observations? Use the [audio and transcript diagnostic guide](docs/AUDIO_DIAGNOSTICS.md).
