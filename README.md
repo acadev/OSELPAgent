@@ -1,10 +1,21 @@
 # OSELP PATH workshop agents
 
-A working initial prototype for silent workshop observation across OPEX, Workforce, and Public–Private Partnerships. It preserves source observations, produces individual and table idea digests, exchanges evidence-linked notes across a local network, and displays PATH boards, a chronological idea flow, and cross-table themes. It never speaks, sends participant prompts, or requests clarification at a table.
+A working initial prototype for silent workshop observation with automatic, open-vocabulary subject discovery. Each table summarizes its own transcript, shares source-linked idea cards, and contributes to a collective PATH dashboard. Agents never ask participants for topics, questions, or clarification.
 
 The target is the specified Windows 11 Dell Core 5 120U laptop with 8 GB RAM. The core app uses Python's standard library. The default text model is IBM Granite 3.3 2B, tested on 13 synthetic observations on the development Mac; prior Qwen3 tests are historical only. Windows audio, speaker clustering, OCR quality, and Dell latency/memory remain pilot gates. This is an initial prototype, not a validated unattended workshop deployment.
 
 For the complete Windows eight-table deployment, Wi-Fi tests, operating procedures, pitfalls, and recovery options, see [Windows workshop setup and fallback guide](README_WINDOWS_WORKSHOP.md).
+
+## Start a table without topics or questions
+
+The preferred Windows startup now supervises capture, subject discovery, summaries, and sharing in one terminal:
+
+```powershell
+$env:OSELP_TOKEN = "your-workshop-token"
+.\.venv\Scripts\python.exe -m oselp table --table T01 --controller http://CONTROLLER_IP:8765
+```
+
+Change only the table ID on the other laptops. No topic, theme list, question or agenda is required. For a standalone microphone test, omit the controller and add `--dashboard`. The controller roster now needs only session/table IDs; subject areas and keywords emerge locally. See [Automatic subjects and one-command Windows setup](README_AUTOMATIC_TABLES.md) for installation, paths, preflight, shutdown and recovery. Older multi-command examples below are still supported advanced workflows; their topic/question flags are optional legacy metadata.
 
 ## Collective overview and connected idea cards
 
@@ -102,7 +113,7 @@ Obtain a Windows build of [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
 python -m oselp --db data/table1.sqlite3 record --session workshop --table "Table 1" --topic OPEX --round 1 --question "Actual question here" --cli C:\tools\whisper-cli.exe --model C:\models\ggml-base.en.bin --directory data\audio\table1-round1
 ```
 
-The recorder saves 30-second 16 kHz mono PCM16 WAV chunks. Transcription runs in a separate bounded thread; a full queue leaves WAVs on disk for recovery. Model summarization runs in a separate process. Transcription errors and input overflows are recorded as service alerts. Chunk boundaries can split sentences; this needs live quality assessment. A crash can damage the current open WAV but not previously closed chunks. Ctrl+C retains complete chunks; a partial final chunk has no sidecar and needs manual recovery.
+The recorder saves 30-second 16 kHz mono PCM16 WAV chunks. Normal Ctrl+C also preserves a nonempty final partial chunk with recovery metadata. Transcription runs in a separate bounded thread; a full queue leaves WAVs on disk for recovery. Model summarization runs in a separate process. Transcription errors and input overflows are recorded as service alerts. Chunk boundaries can split sentences; this needs live quality assessment. A crash can damage the current open WAV but not previously closed chunks. Ctrl+C retains complete and nonempty partial chunks with sidecars; a crash or power loss can still leave an incomplete current artifact.
 
 Recover pending complete recordings after stopping the recorder (do not run both transcribers concurrently):
 
@@ -110,7 +121,7 @@ Recover pending complete recordings after stopping the recorder (do not run both
 python -m oselp --db data/table1.sqlite3 watch data\audio\table1-round1 --cli C:\tools\whisper-cli.exe --model C:\models\ggml-base.en.bin
 ```
 
-`watch` is a one-pass recovery command. Replays are idempotent for the same audio, metadata, and model output; a changed transcription is a new observation version, not a silent overwrite. The current code uses one question/round per recording run. The operator starts the next configured round; there are no participant prompts or automatic question discovery. `examples/workshop.json` is a planning template, **not yet an executable scheduler**. Themes and question schedules can be added when supplied.
+`watch` is a one-pass recovery command. Replays are idempotent for the same audio, metadata, and model output; a changed transcription is a new observation version, not a silent overwrite. Question metadata is optional and subjects are discovered automatically; explicit round metadata remains fixed per recorder run. The operator starts the next configured round; there are no participant prompts or automatic question discovery. `examples/workshop.json` is a planning template, **not yet an executable scheduler**. Themes and question schedules can be added when supplied.
 
 ## Track voices without inventing identities
 

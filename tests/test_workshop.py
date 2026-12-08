@@ -99,10 +99,11 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(events[0]['start'],10)
             self.assertEqual(events[0]['speaker'],'recording-S01')
             self.assertEqual(events[0]['attribution'],'cluster-unverified')
-    def test_grounded_aliases(self):
+    def test_open_vocabulary_keywords(self):
         from oselp.core import canonical_concepts
-        tags=canonical_concepts(['safety','workstreaming'],'Create shared apprenticeships across laboratories and industry.')
-        self.assertIn('training',tags);self.assertIn('workforce',tags)
+        tags=canonical_concepts(['safety','workstreaming','shared apprenticeships','industry'],'Create shared apprenticeships across laboratories and industry.')
+        self.assertIn('shared apprenticeships',tags);self.assertIn('industry',tags)
+        self.assertNotIn('training',tags);self.assertNotIn('workforce',tags)
         self.assertNotIn('safety',tags);self.assertNotIn('workstreaming',tags)
     def test_poison_event_does_not_block_other_speakers(self):
         with tempfile.TemporaryDirectory() as tmp:

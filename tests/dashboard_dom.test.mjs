@@ -20,9 +20,20 @@ if phase>=2:
  events.append({**events[0],'id':'live-new','text':'<img src=x onerror=alert(1)> Preserve safety reviews and independent judgment.','start':1000,'end':1001})
 if phase==3:
  events=[e for e in events if e['table']!='T08'];ids={e['id'] for e in events};cards=[c for c in cards if c['event_id'] in ids]
+roster=json.load(open('examples/demo-eight-roster.json'))
+if phase==4:
+ roster={'session':'DIRECTOR-DEMO','tables':[{'table':'T%02d'%i} for i in range(1,9)]}
+ events=[];cards=[]
+ for i,subject in enumerate(['neutron scattering','cryogenic refrigeration']):
+  e={'id':'automatic-'+str(i),'session':'DIRECTOR-DEMO','table':'T01','round':'1','speaker':'unknown','source':'audio',
+     'topic':subject,'subjects':[subject],'declared_topic':'Unassigned','text':subject.capitalize()+' requires careful measurements.',
+     'start':i*20,'end':i*20+10,'attribution':'unknown'}
+  events.append(e)
+  cards.append({**e,'event_id':e['id'],'id':e['id']+':0','summary':e['text'],'quote':e['text'],
+     'subject':subject,'subject_origin':'model-source-phrase','path':'Unresolved','stance':'proposal','concepts':[subject],'mode':'fixture','model':'fixture'})
 state={'events':events,'cards':cards,'analyzed_event_ids':[c['event_id'] for c in cards],'fixture_event_ids':[e['id'] for e in events],'themes':[],'status':{},'path':PATH}
 params={k:[v] for k,v in request['params'].items()}
-r=Catalog(state,load_roster(json.load(open('examples/demo-eight-roster.json'))),phase).query(params)
+r=Catalog(state,load_roster(roster),phase).query(params)
 print(json.dumps({**r,'presentation':'phase-'+str(phase)}))
 `;
 
@@ -98,6 +109,14 @@ test('actual dashboard renders, drills down, preserves filters and holds live up
     assert.match($('coverage').textContent, /8 \/ 8/); // missing-table update remains held
     $('pause').click(); await settle();
     assert.match($('coverage').textContent, /7 \/ 8/); assert.match($('health').textContent, /T08/);
+    phase = 4; await interval(); await settle();
+    const subjects = [...$('topic').options].map(o => o.value);
+    assert.ok(subjects.includes('neutron scattering')); assert.ok(subjects.includes('cryogenic refrigeration'));
+    assert.ok(!subjects.includes('OPEX'));
+    await change('topic', 'cryogenic refrigeration'); await change('view', 'tables');
+    assert.match($('content').textContent, /T01 \/ Round 1 \/ cryogenic refrigeration/);
+    assert.ok(!$('content').textContent.includes('Neutron scattering requires'));
+
   } finally {
     dom.window.close();
     for (const [key, value] of Object.entries(saved)) {

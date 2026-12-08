@@ -26,7 +26,7 @@ test('held view queries reference retained presentation, not live evidence', () 
 test('source and round filters persist until the operator changes them', () => {
   const s = initialState(); changeFilter(s, 'source', 'sticky'); changeFilter(s, 'round', '2'); selectTheme(s, 'training', 'path');
   assert.equal(s.filters.source, 'sticky'); assert.equal(s.filters.round, '2');
-  changeFilter(s, 'session', 'other'); assert.equal(s.filters.round, 'All'); assert.equal(s.theme, '');
+  changeFilter(s, 'session', 'other'); assert.equal(s.filters.round, 'All'); assert.equal(s.filters.topic, 'All'); assert.equal(s.theme, '');
 });
 test('revision notification does not mutate the presented snapshot', () => {
   const s = initialState(); receive(s, data()); markNew(s, 2); assert.equal(s.waiting, true); assert.equal(s.data.revision, 1);

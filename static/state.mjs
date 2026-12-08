@@ -19,7 +19,7 @@ export function selectTheme(s, theme, view = 'cards') {
 }
 export function changeFilter(s, key, value) {
   s.filters[key] = value; s.offset = 0; s.focusEvent = '';
-  if (key === 'session') {s.filters.round = 'All'; s.filters.table = 'All'; s.theme = '';}
+  if (key === 'session') {s.filters.round = 'All'; s.filters.table = 'All'; s.filters.topic = 'All'; s.theme = '';}
 }
 export function parameters(s, live) {
   return new URLSearchParams({...s.filters, view: s.view, theme: s.theme,

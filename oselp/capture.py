@@ -49,27 +49,39 @@ def record(store,directory,cli,model,meta,device=None,seconds=30,speaker='unknow
                 with failures.open('a',encoding='utf-8') as f: f.write(json.dumps({'wav':str(wav),'offset':offset,'error':str(exc)})+'\n')
                 store.status('capture',{'ok':False,'error':str(exc),'wav':str(wav)})
             finally: work.task_done()
-    threading.Thread(target=consumer,daemon=True).start()
-    # Blocking stream reads use a separate PortAudio buffer; each WAV is closed
-    # before any transcription begins. Ctrl+C retains complete chunks.
+    consumer_thread=threading.Thread(target=consumer,daemon=True)
+    consumer_thread.start()
     run_id=str(time.time_ns()); offset=0
-    print('Recording silently; Ctrl+C stops. Unknown speakers remain unknown.',flush=True)
+    print('Recording silently; subjects are discovered from speech. Ctrl+C stops.',flush=True)
     try:
         with sd.RawInputStream(samplerate=16000,channels=1,dtype='int16',device=device,blocksize=1600) as stream:
-            while True:
+            stopping=False
+            while not stopping:
                 wav=directory/f'{run_id}-{offset:08d}.wav'
-                with wave.open(str(wav),'wb') as out:
-                    out.setnchannels(1); out.setsampwidth(2); out.setframerate(16000)
-                    for _ in range(seconds*10):
-                        data,overflow=stream.read(1600); out.writeframes(data)
-                        if overflow: store.status('audio_overflow',{'ok':False,'wav':str(wav),'error':'Input overflow; inspect missing audio'})
-                wav.with_suffix('.meta.json').write_text(json.dumps({'meta':meta,'speaker':speaker,'offset':offset}),encoding='utf-8')
-                try: work.put_nowait((wav,offset))
-                except queue.Full: store.status('capture_backlog',{'ok':False,'message':'Transcription queue full. WAV retained; run watch to recover.'})
+                frames=0
+                try:
+                    with wave.open(str(wav),'wb') as out:
+                        out.setnchannels(1); out.setsampwidth(2); out.setframerate(16000)
+                        for _ in range(seconds*10):
+                            data,overflow=stream.read(1600)
+                            out.writeframes(data);frames+=len(data)//2
+                            if overflow: store.status('audio_overflow',{'ok':False,'wav':str(wav),'error':'Input overflow; inspect missing audio'})
+                except KeyboardInterrupt:
+                    stopping=True
+                finally:
+                    # Finalize both complete chunks and a nonempty final partial chunk.
+                    # A crash/power loss can still damage the currently open WAV.
+                    if frames:
+                        wav.with_suffix('.meta.json').write_text(json.dumps({'meta':meta,'speaker':speaker,'offset':offset,'frames':frames}),encoding='utf-8')
+                        try: work.put_nowait((wav,offset))
+                        except queue.Full: store.status('capture_backlog',{'ok':False,'message':'Transcription queue full. WAV retained; run watch to recover.'})
                 offset+=seconds
     except KeyboardInterrupt:
+        pass
+    finally:
         stop.set()
-        print('Complete WAVs saved. Run watch to recover any unfinished transcription.',flush=True)
+        consumer_thread.join(timeout=10)
+        print('WAVs and recovery metadata saved. Run watch for unfinished transcription.',flush=True)
 
 
 def watch(store,directory,cli,model):

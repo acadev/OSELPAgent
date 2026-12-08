@@ -2,6 +2,10 @@
 
 The dashboard now opens with a cumulative director-facing overview. The existing idea cards, PATH board, table/voice digests, timeline and source records remain available through the View selector. Recording, transcription, model workers and peer synchronization use the same commands as before; only the coordinator's optional roster flag is new.
 
+## Automatic subject discovery update
+
+Live tables no longer need topic assignments or questions. The Subject area selector is populated from local source-grounded model labels; table digests group cards by those subjects. The earlier report-specific alias dictionary has been removed. Source keywords and lexical phrases can emerge within one table, before any second table contributes. Use [the one-command Windows guide](../README_AUTOMATIC_TABLES.md) for the preferred setup. Historical fixture topic assignments remain illustrative legacy metadata.
+
 ## Try the eight-table demonstration
 
 Use a new demonstration database rather than a live workshop file. The demo contains 28 scripted observations across eight tables, three topics, two rounds, two sticky notes, conditions, concerns and disagreement. Summaries are fixture text, not fresh model output. It does not record your microphone or run a model.
@@ -28,20 +32,14 @@ Start with All rounds, All topics, All tables, Audio transcripts. In this fixtur
 
 Copy and edit [the example roster](../examples/workshop-eight-tables.json). Its session, table IDs and topic assignments must match your recorder commands. Use the same roster file on any server where you want expected-table coverage displayed. It is an explicit server configuration; synchronization does not distribute it automatically.
 
-Example structure:
+Example structure (no subject assignments):
 
 ```json
 {
   "session": "OSELP-LIVE",
   "tables": [
-    {"table": "T01", "topic": "OPEX"},
-    {"table": "T02", "topic": "OPEX"},
-    {"table": "T03", "topic": "OPEX"},
-    {"table": "T04", "topic": "Workforce"},
-    {"table": "T05", "topic": "Workforce"},
-    {"table": "T06", "topic": "Workforce"},
-    {"table": "T07", "topic": "PPP"},
-    {"table": "T08", "topic": "PPP"}
+    {"table":"T01"}, {"table":"T02"}, {"table":"T03"}, {"table":"T04"},
+    {"table":"T05"}, {"table":"T06"}, {"table":"T07"}, {"table":"T08"}
   ]
 }
 ```
@@ -88,12 +86,12 @@ Service alerts can update while the visual evidence is held. They do not count a
 ## How themes and sizes are computed
 
 1. The source is unique original observation IDs, not generated summaries, question text or system prompts. Multiple cards from one source do not multiply cloud coverage.
-2. Known concepts match the label or inspectable aliases in `CONCEPT_ALIASES`. For example, apprenticeships and supervised practice can connect under training. This is rule-based subject matching, not a proof of semantic equivalence.
-3. Candidate phrases contain two or three source words after common-word filtering. They cannot cross sentence punctuation. They must recur at at least two tables within a session before becoming candidates; the selected filters may subsequently narrow their visible coverage. The extractor examines at most 160 tokens per sentence and 64 candidate phrases per observation. Candidate indexing is capped at 12,000 distinct phrases and exposes a warning if that bound is reached.
-4. Cloud size is distinct table coverage in the selected scope. Repetition at a table, duplicate relay delivery, multiple rounds at that table, or a sticky duplicating spoken text does not add another table vote.
-5. The cloud shows the top 20 subjects by coverage, arranged alphabetically for a stable layout. An accessible ranked list provides exact counts. Green phrases are mapped concepts; blue phrases are recurring candidates outside that vocabulary.
-6. Topic counts use table coverage within each topic, preserving unequal denominators such as 2/2 PPP versus 2/3 OPEX. No agreement percentage, sentiment meter or causal trend is calculated.
-7. Phrase matching does not discard negation from source evidence. Statements about protecting safety reviews and halting safety reviews can occupy the same umbrella subject while retaining opposing source text.
+2. The local text model proposes a subject and keywords for each idea directly from its source observation. Each label must match a source phrase after case/whitespace normalization. No report-specific category list or synonym aliases are supplied. Generated summary prose itself does not become cloud evidence.
+3. The lexical fallback considers bounded one-, two-, and three-word phrases after generic stop-word filtering. A candidate can appear at one table after one observation; multiple tables are not required. Candidates cannot cross sentence punctuation. The extractor examines at most 160 tokens per sentence and 64 candidate phrases per observation. Candidate indexing is capped at 12,000 distinct phrases and warns if the bound is reached.
+4. Cloud size remains distinct table coverage. Repetition within one table, duplicate relay delivery, and multiple cards from one source do not add another table. Subjects and keyword candidates are not semantically deduplicated votes.
+5. The top 20 subjects are arranged alphabetically. Rank prioritizes table coverage, model-selected source phrases, then evidence count/specificity. Green labels are model-selected source phrases; blue labels are lexical candidates, not a predefined vocabulary.
+6. The Subject area filter is discovered dynamically. Inferred subjects use all eligible workshop tables as the denominator. Optional legacy topic assignments retain their configured group denominators; a source record can support more than one subject. The comparison returns up to eight subject columns per query, with a selected subject available through the filter.
+7. Negation remains in the original evidence; umbrella subjects may contain opposing statements. No agreement, sentiment or causal trend is inferred. Related labels of different granularity may remain separate; validated semantic synonym clustering is not implemented.
 
 Up to 60 subject aggregates are returned per query, with a maximum of 60 cards/excerpts per requested page (the interface requests 24). The shared-subject metric counts all matched subjects, even when the returned list is bounded. The matrix shows up to 12 subjects in Overview or 40 in Table comparison; topic comparison shows up to 12. Counts of observations are source records, not semantically deduplicated ideas or participant counts.
 

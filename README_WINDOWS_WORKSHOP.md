@@ -6,7 +6,9 @@ The target table laptop is the Dell Pro 14 PC14250 with an Intel Core 5 120U, Wi
 
 **Priorities during a failure: preserve the discussion record, preserve attribution and dissent, and then restore summaries and projection.** The agents remain silent. Organizers handle setup and troubleshooting; agents do not ask participants questions.
 
-https://chatgpt.com/s/cx_6b180fb7f4748191b6bda6787c92f6ac 
+https://chatgpt.com/s/cx_6b180fb7f4748191b6bda6787c92f6ac
+
+For the preferred startup with **no predefined themes/topics or questions**, use [Automatic subjects and one-command Windows setup](README_AUTOMATIC_TABLES.md). It starts capture, inference and sharing together. The individual process commands below remain available for advanced operation and recovery.
 
 ## Contents
 
@@ -67,16 +69,16 @@ Example assignment:
 
 | Laptop | Table ID | Topic | Local role |
 |---|---|---|---|
-| 1 | T01 | OPEX | Capture, summarize, sync; optionally also coordinator |
-| 2 | T02 | OPEX | Capture, summarize, sync |
-| 3 | T03 | OPEX | Capture, summarize, sync |
-| 4 | T04 | Workforce | Capture, summarize, sync |
-| 5 | T05 | Workforce | Capture, summarize, sync |
-| 6 | T06 | Workforce | Capture, summarize, sync |
-| 7 | T07 | PPP | Capture, summarize, sync |
-| 8 | T08 | PPP | Capture, summarize, sync |
+| 1 | T01 | Discovered locally | Capture, summarize, sync; optionally also coordinator |
+| 2 | T02 | Discovered locally | Capture, summarize, sync |
+| 3 | T03 | Discovered locally | Capture, summarize, sync |
+| 4 | T04 | Discovered locally | Capture, summarize, sync |
+| 5 | T05 | Discovered locally | Capture, summarize, sync |
+| 6 | T06 | Discovered locally | Capture, summarize, sync |
+| 7 | T07 | Discovered locally | Capture, summarize, sync |
+| 8 | T08 | Discovered locally | Capture, summarize, sync |
 
-Use identical session and round identifiers across the event, e.g. session `OSELP-LIVE`, round `1`. Table IDs must be unique; topic names are case-sensitive. Set the clocks correctly and coordinate starts, but note that current audio times are relative to each recorder run. The combined timeline is approximate across independent starts/restarts.
+Use a common session identifier, e.g. `OSELP-LIVE`, and unique table IDs. Topic assignments and question text are not required. Explicit round IDs are optional bookkeeping. Set the clocks correctly and coordinate starts, but note that current audio times are relative to each recorder run. The combined timeline is approximate across independent starts/restarts.
 
 ## Prepare each Windows laptop
 
@@ -234,16 +236,14 @@ Example for T01, OPEX, round 1:
   --db data\table.sqlite3 record `
   --session OSELP-LIVE `
   --table T01 `
-  --topic OPEX `
   --round 1 `
-  --question "Your actual workshop question" `
   --seconds 30 `
   --directory data\audio\round1 `
   --cli tools\whisper\whisper-cli.exe `
   --model models\ggml-base.en.bin
 ```
 
-Use the actual table ID, topic, and question on each laptop. Start with 30-second chunks on the Dells. Shorter chunks can reduce waiting for a chunk to close but create more boundaries and may change transcription/model overhead. Longer chunks do not necessarily reduce the number of Whisper segments or model calls; measure rather than assume.
+Use the actual table ID on each laptop; subject areas follow the conversation automatically. Start with 30-second chunks on the Dells. Shorter chunks can reduce waiting for a chunk to close but create more boundaries and may change transcription/model overhead. Longer chunks do not necessarily reduce the number of Whisper segments or model calls; measure rather than assume.
 
 **Do not pass `--speaker Me` for a group.** That would label every observation as the same provided speaker. Keep unknown-speaker group capture until a voice-tracking solution is qualified.
 
@@ -296,8 +296,7 @@ With local Tesseract installed and on PATH, photograph one legible numbered note
 ```powershell
 .\.venv\Scripts\python.exe -m oselp `
   --db data\table.sqlite3 sticky-watch data\photos\round1 `
-  --session OSELP-LIVE --table T01 --topic OPEX --round 1 `
-  --question "Your actual workshop question"
+  --session OSELP-LIVE --table T01 --round 1
 ```
 
 Name files with stable unique note IDs, e.g. `T01-R1-001.png`. Do not reuse an ingested name to submit a corrected note: the watcher skips known note IDs. Keep the original and use a new ID if capturing a corrected version; reconcile duplicates during review. Sticky authors remain unattributed. Spoken and written versions are separate source records, not independent votes.
@@ -331,7 +330,7 @@ Current status display is basic. It is not a complete heartbeat, audio-level met
 
 The current code does not automatically read a round schedule, change questions, or safely relabel an active run. `examples/workshop.json` is a planning template only.
 
-At the end of a round, let a complete chunk close if practical, then stop Window A with Ctrl+C. Keep the worker/sync/server running. A partially recorded final WAV may be retained without a sidecar and is not covered by automatic recovery.
+At the end of a round, let a complete chunk close if practical, then stop Window A with Ctrl+C. Keep the worker/sync/server running. Normal interruption now finalizes a nonempty partial WAV with a sidecar; crashes and power loss can still leave an incomplete current artifact.
 
 After the recorder exits, recover complete chunks on the **original laptop and original folder path**:
 
@@ -344,7 +343,7 @@ After the recorder exits, recover complete chunks on the **original laptop and o
 
 `watch` is one pass, not a continuous watcher. Do not run it alongside the recorder's transcription thread. It replays complete sidecar-backed chunks, not just failed chunks. Identical results from the same paths/metadata are idempotent. A changed transcript can become a new observation, while moving an artifact can cause an immutable-ID conflict because its stored path changes. Do not use a different model or relocate audio casually during recovery; preserve originals and reconcile changed results in a separate test database.
 
-For round 2, restart Window A with `--round 2`, the new question, and `--directory data\audio\round2`. Keep the session/table IDs and database unchanged. Set the actual topic if it changes. Select round 2 on the dashboard. The worker restriction remains the table ID, so it can process both rounds. Record start/stop times externally; a restarted recorder resets its relative audio offset.
+For round 2, restart Window A with `--round 2`, `--directory data\audio\round2`. Keep the session/table IDs and database unchanged. Subject changes require no configuration; question/topic metadata remains optional. Select round 2 on the dashboard. The worker restriction remains the table ID, so it can process both rounds. Record start/stop times externally; a restarted recorder resets its relative audio offset.
 
 After the final round: stop capture, run recovery, allow the worker to finish, allow a final successful sync, export the records, then stop worker/sync/server with Ctrl+C. Do not assume closing a terminal waits for its background transcription thread to finish. For a backup of SQLite itself, stop every process writing to that database before copying it; do not copy only an active `.sqlite3` file and omit its WAL contents.
 
@@ -463,7 +462,7 @@ Choose the demonstration level honestly:
 3. **Delayed synthesis:** retain audio/transcripts locally and generate collective summaries after processing catches up or after manual transfer.
 4. **Human-led fallback:** conventional notes and numbered stickies preserve outcomes when capture or model quality is inadequate. AI outputs are supplementary drafts.
 
-Before the workshop, improvements most likely to matter at eight-table scale are incremental synchronization, richer per-table freshness/backlog monitoring, reliable recorder shutdown/partial-chunk recovery, automatic round metadata handling, and validated live speaker tracking. These are development needs, not features enabled by the commands above.
+Before the workshop, improvements most likely to matter at eight-table scale are incremental synchronization, richer per-table freshness/backlog monitoring, crash/power-loss recovery beyond the new graceful partial-chunk handling, automatic round metadata handling, and validated live speaker tracking. These are development needs, not features enabled by the commands above.
 
 ## Mac single-laptop equivalent
 

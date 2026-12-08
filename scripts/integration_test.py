@@ -67,6 +67,17 @@ with tempfile.TemporaryDirectory() as tmp:
             try:exchange(a,url,'test-only-token');break
             except urllib.error.URLError:time.sleep(.1)
         assert len(b.events())==4
-        print('PASS: HTTP authentication, bidirectional delivery, duplicates, restart, outage recovery, content type, origin, safe DOM rendering, compact analytics, frozen evidence and explicit release')
+        # Open-subject records and digests survive the actual relay without relabeling raw capture.
+        auto={'id':'automatic-http','session':'AUTOMATIC','table':'T01','round':'1','speaker':'unknown','source':'audio',
+              'text':'Neutron scattering needs precise detector calibration.','start':0,'end':10}
+        a.ingest(auto)
+        a.save_analysis(auto,{'ideas':[{'summary':auto['text'],'quote':auto['text'],'subject':'neutron scattering',
+                        'concepts':['detector calibration'],'path':'Unresolved','stance':'proposal'}]},'ollama','granite3.3:2b',0)
+        exchange(a,url,'test-only-token')
+        result=get('/api/insights?session=AUTOMATIC&view=cards')
+        assert result['options']['topics']==['neutron scattering']
+        assert result['cards'][0]['subject']=='neutron scattering'
+        assert next(e for e in b.events() if e['id']=='automatic-http')['topic']=='Unassigned'
+        print('PASS: HTTP authentication, bidirectional delivery, duplicates, restart, outage recovery, content type, origin, safe DOM rendering, compact analytics, frozen evidence, explicit release and automatic-subject propagation')
     finally:
         server.terminate();server.wait(timeout=5)

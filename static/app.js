@@ -81,6 +81,7 @@ function card(c) {
   d.append(el('div', `${c.topic} / ${c.table} / Round ${c.round} / ${c.speaker}`, 'meta'));
   const badges = el('div', undefined, 'badges');
   badges.append(el('span', c.path + ' · draft', 'badge'), el('span', c.stance, 'badge ' + c.stance), el('span', c.source, 'badge'));
+  if (c.subject_origin) badges.append(el('span', c.subject_origin === 'model-source-phrase' ? 'subject inferred · draft' : c.subject_origin, 'badge'));
   d.append(badges, el('p', c.summary));
   d.append(inspectDetails('detail-' + c.id, 'Inspect source and attribution', [
     el('blockquote', c.quote),
@@ -108,7 +109,7 @@ function metric(value, label, note) {
 }
 function scopeAndCoverage(data) {
   const c = data.coverage, scope = data.scope;
-  $('scope').textContent = `${scope.session || 'No workshop data'} · ${scope.round === 'All' ? 'All rounds · cumulative' : 'Round ' + scope.round} · ${scope.topic === 'All' ? 'All topics' : scope.topic} · ${scope.table === 'All' ? 'All tables' : scope.table} · ${scope.source === 'All' ? 'All sources' : scope.source}`;
+  $('scope').textContent = `${scope.session || 'No workshop data'} · ${scope.round === 'All' ? 'All rounds · cumulative' : 'Round ' + scope.round} · ${scope.topic === 'All' ? 'All subject areas' : scope.topic} · ${scope.table === 'All' ? 'All tables' : scope.table} · ${scope.source === 'All' ? 'All sources' : scope.source}`;
   $('notice').textContent = (c.fixture ? 'SCRIPTED DEMONSTRATION — fixture summaries are not model output. ' : '') +
     'Themes show subjects discussed, not collective agreement. PATH and stance labels are AI drafts. Unknown voices remain unknown.';
   $('coverage').replaceChildren(
@@ -133,11 +134,11 @@ function cloud(data) {
     const ratio = theme.table_total ? theme.table_count / theme.table_total : 0;
     b.style.fontSize = (1.05 + 1.55 * Math.sqrt(ratio)).toFixed(2) + 'rem';
     b.append(el('small', `${theme.table_count} / ${theme.table_total} tables`));
-    b.title = `${theme.observation_count} source observations; ${theme.kind === 'phrase' ? 'recurring source phrase' : 'source-matched concept'}. Coverage is not agreement.`;
+    b.title = `${theme.observation_count} source observations; ${theme.kind === 'phrase' ? 'recurring source phrase' : 'model-selected source phrase'}. Coverage is not agreement.`;
     cloud.append(b);
   }
   if (!top.length) cloud.append(el('p', 'Listening for source text. No subjects are represented in the selected scope yet.', 'empty'));
-  p.append(cloud, el('p', 'Green: source-matched concepts · Blue: recurring phrases outside the vocabulary. Layout is alphabetical; size is table coverage. A subject can include opposing views.', 'legend'));
+  p.append(cloud, el('p', 'Green: model-selected source phrases · Blue: lexical candidates from local conversations. Layout is alphabetical; size is table coverage. A subject can include opposing views.', 'legend'));
   const list = el('ol');
   for (const theme of top) {
     const li = el('li'); li.append(button(`${theme.label} — ${theme.table_count}/${theme.table_total} tables; ${theme.observation_count} observations`, () => goTheme(theme.label), 'text-button')); list.append(li);
@@ -186,13 +187,14 @@ function matrix(data, expanded = false) {
   return p;
 }
 function topicComparison(data) {
-  const p = panel('Connections across topics', 'Counts are distinct tables in each topic. Denominators include roster assignments, so 2/2 and 2/3 remain distinguishable.');
+  const p = panel('Discovered subject areas', 'Inferred subjects use all eligible tables as the coverage denominator. Optional legacy topic assignments retain their configured groups; counts are not agreement.');
+  const columns = data.scope.topic !== 'All' ? [data.scope.topic] : (data.options.comparison_topics || data.options.topics).filter(p => p !== 'Unassigned').slice(0, 8);
   const scroll = el('div', undefined, 'table-scroll'), table = el('table'), head = el('thead'), hr = el('tr');
-  hr.append(el('th', 'Subject')); for (const topic of data.options.topics) hr.append(el('th', topic)); head.append(hr); table.append(head);
+  hr.append(el('th', 'Source theme')); for (const topic of columns) hr.append(el('th', topic)); head.append(hr); table.append(head);
   const body = el('tbody');
   for (const theme of data.themes.slice(0, 12)) {
     const tr = el('tr'); tr.append(el('th', theme.label));
-    for (const topic of data.options.topics) {
+    for (const topic of columns) {
       const c = theme.topic_coverage[topic], td = el('td'), d = el('div', undefined, 'topic-cell'), bar = el('span', undefined, 'bar'), fill = el('i');
       fill.style.width = (c.total ? 100 * c.count / c.total : 0) + '%'; bar.append(fill);
       const b = button(c.total ? `${c.count}/${c.total}` : '—', () => {
@@ -203,7 +205,10 @@ function topicComparison(data) {
     }
     body.append(tr);
   }
-  table.append(body); scroll.append(table); p.append(scroll); return p;
+  table.append(body); scroll.append(table); p.append(scroll);
+  if (!columns.length) p.append(el('p', 'Subject areas will appear after local analysis; lexical themes and raw transcripts remain available.', 'legend'));
+  if (data.options.topics.length > 8) p.append(el('p', 'Showing up to eight subject columns; use the Subject area filter for the others.', 'legend'));
+  return p;
 }
 function themePaths(data) {
   const t = data.selected_theme;
@@ -245,7 +250,7 @@ function renderCards(data, content) {
   } else {
     const groups = new Map();
     for (const c of data.cards) {
-      const key = `${c.table} / Round ${c.round}` + (s.view === 'speakers' ? ` / ${c.speaker}` : '');
+      const key = `${c.table} / Round ${c.round}` + (s.view === 'speakers' ? ` / ${c.speaker}` : ` / ${c.subject || c.topic}`);
       if (!groups.has(key)) groups.set(key, []); groups.get(key).push(c);
     }
     for (const [label, items] of groups) {
@@ -262,6 +267,10 @@ function render() {
   fill('session', data.options.sessions);
   fill('round', ['All', ...data.options.rounds], {All: 'All rounds'});
   fill('table', ['All', ...data.options.tables], {All: 'All tables'});
+  const subjectOptions = [...data.options.topics];
+  const absentSubject = s.filters.topic !== 'All' && !subjectOptions.includes(s.filters.topic);
+  if (absentSubject) subjectOptions.push(s.filters.topic);
+  fill('topic', ['All', ...subjectOptions], {All: 'All subject areas', ...(absentSubject ? {[s.filters.topic]: s.filters.topic + ' (no current evidence)'} : {})});
   $('topic').value = s.filters.topic; $('source').value = s.filters.source; $('view').value = s.view;
   scopeAndCoverage(data);
   const selection = $('selection'); selection.hidden = !s.theme && !s.focusEvent;

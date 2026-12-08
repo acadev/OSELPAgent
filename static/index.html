@@ -5,13 +5,13 @@
 <header>
   <div class="masthead"><div class="eyebrow">OSELP COHORT 9 · WORKSHOP OBSERVATORY</div><div class="header-actions"><button id="pause" class="light">Pause display updates</button><button id="updates" class="accent" hidden>New contributions available</button></div></div>
   <h1>A shared view of emerging ideas</h1>
-  <p class="subtitle">OPEX · Workforce · Public–Private Partnerships</p>
+  <p class="subtitle">Subject areas discovered from each table · Protect · Adapt · Transform · Halt</p>
   <div id="health" role="status" aria-live="polite">Connecting to your local workshop…</div>
 </header>
 <nav aria-label="Workshop filters">
   <label>Workshop<select id="session" aria-label="Workshop"></select></label>
   <label>Round<select id="round" aria-label="Round"><option value="All">All rounds</option></select></label>
-  <label>Topic<select id="topic" aria-label="Topic"><option value="All">All topics</option><option>OPEX</option><option>Workforce</option><option>PPP</option></select></label>
+  <label>Subject area<select id="topic" aria-label="Subject area"><option value="All">All subject areas</option></select></label>
   <label>Table<select id="table" aria-label="Table"><option value="All">All tables</option></select></label>
   <label>Source<select id="source" aria-label="Source"><option value="audio">Audio transcripts</option><option value="All">All sources</option><option value="sticky">Sticky notes</option><option value="manual">Manual notes</option></select></label>
   <label class="view-label">View<select id="view" aria-label="View"><option value="overview">Collective overview</option><option value="cards">Idea cards</option><option value="path">PATH board</option><option value="comparison">Table comparison</option><option value="tables">Table digests</option><option value="speakers">Individual voices</option><option value="flow">Idea flow</option><option value="raw">Source observations</option></select></label>
@@ -24,7 +24,7 @@
   <div id="content" aria-label="Workshop analytics"></div>
   <section id="evidence" class="evidence" hidden aria-label="Supporting source evidence"></section>
   <section id="experimental-section" hidden><label class="check"><input id="experimental" type="checkbox"> Show experimental model hypotheses</label><div id="reviews"></div></section>
-  <details class="method" id="method"><summary>How to read these views</summary><p>Phrase size represents distinct tables discussing a subject, not mentions, participant votes, agreement, or importance. Repetition within a table does not increase its coverage. Known concepts use inspectable source-matching aliases; new candidates are recurring source phrases. Opposing statements can share a subject. PATH and stance labels are AI drafts. Unknown voices remain unknown.</p><p>All rounds gives a cumulative workshop view. Table counts do not identify unique people when participants rotate. Audio, sticky notes, and manual notes are separately filterable; observations across modalities are not automatically deduplicated into distinct ideas. Last received refers to this computer's first receipt of source text, not microphone activity. Temporal momentum and cross-table causal influence are not inferred.</p></details>
+  <details class="method" id="method"><summary>How to read these views</summary><p>Phrase size represents distinct tables discussing a subject, not mentions, participant votes, agreement, or importance. Repetition within a table does not increase its coverage. Subjects and keywords are selected from the source text without a preset workshop vocabulary; lexical candidates can appear before model inference. Opposing statements can share a subject. PATH and stance labels are AI drafts. Unknown voices remain unknown.</p><p>All rounds gives a cumulative workshop view. Table counts do not identify unique people when participants rotate. Audio, sticky notes, and manual notes are separately filterable; observations across modalities are not automatically deduplicated into distinct ideas. Last received refers to this computer's first receipt of source text, not microphone activity. Temporal momentum and cross-table causal influence are not inferred.</p></details>
   <div class="operator"><button id="auth">Connect with token</button><button id="download">Export current view</button><span>Local processing · evidence-linked drafts</span></div>
 </main>
 <footer>Protect · Adapt · Transform · Halt</footer>

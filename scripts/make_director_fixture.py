@@ -40,5 +40,5 @@ add('T02','Do not halt safety reviews. Target redundant reporting instead.','Pro
 add('T06','Protect institutional knowledge while expanding workforce exchanges.','Protect',rnd='2')
 Path('examples/demo-eight-tables.json').write_text(json.dumps(rows,indent=2)+'\n')
 Path('examples/demo-eight-roster.json').write_text(json.dumps(roster,indent=2)+'\n')
-roster['session']='OSELP-LIVE'
+roster={'session':'OSELP-LIVE','tables':[{'table':row['table']} for row in roster['tables']]}
 Path('examples/workshop-eight-tables.json').write_text(json.dumps(roster,indent=2)+'\n')

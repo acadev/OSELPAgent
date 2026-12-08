@@ -1,16 +1,11 @@
 """Cumulative, source-grounded analytics. No model calls or inferred consensus."""
-import re
 import time
 import uuid
 from collections import Counter, defaultdict
-from .core import CONCEPT_ALIASES, TOPICS
+from .subjects import UNASSIGNED, automatic, grounded, phrases
 
 ALL = 'All'
-STOP = set('a an the and or but if then than of to for from in on at by with without as is are was were be been being this that these those it its we our us they their them you your i me my should must could would can will may might need needs use using used make making create creating protect adapt transform halt stop retain keep improve across into through so also only more less very some any each every all work working national laboratory laboratories lab labs mission discussion table people says said'.split())
-TOKEN = re.compile(r"[a-z]+(?:['’-][a-z]+)*")
 MAX_CANDIDATES = 12000
-CONCEPT_PATTERNS = {label: re.compile(r'\b(?:' + '|'.join(re.escape(a) for a in [label, *aliases]) + ')') for label, aliases in CONCEPT_ALIASES.items()}
-ALIASES = tuple(a for label, aliases in CONCEPT_ALIASES.items() for a in [label, *aliases])
 
 
 def load_roster(value):
@@ -21,36 +16,12 @@ def load_roster(value):
         raise ValueError('Roster requires a nonempty tables list')
     ids = set()
     for row in tables:
-        if not isinstance(row, dict) or not isinstance(row.get('table'), str) or not row['table'].strip() or row.get('topic') not in TOPICS:
-            raise ValueError('Each roster table needs a unique name and OPEX, Workforce, or PPP topic')
+        if not isinstance(row, dict) or not isinstance(row.get('table'), str) or not row['table'].strip() or not isinstance(row.get('topic',UNASSIGNED),str) or len(row.get('topic',UNASSIGNED))>80:
+            raise ValueError('Each roster entry needs a unique table name; topic is optional legacy metadata')
         if row['table'] in ids:
             raise ValueError('Duplicate table in roster')
         ids.add(row['table'])
-    return {'session': value['session'], 'tables': [{'table': r['table'], 'topic': r['topic']} for r in tables]}
-
-
-def concept_matches(text):
-    text = text.lower()
-    return {label for label, pattern in CONCEPT_PATTERNS.items() if pattern.search(text)}
-
-
-def phrases(text):
-    # Bound work per observation; phrases never cross punctuation/sentence boundaries.
-    found = set()
-    for sentence in re.split(r'[.!?;:\n]', text.lower()):
-        words = TOKEN.findall(sentence)[:160]
-        for size in (3, 2):
-            for n in range(len(words) - size + 1):
-                part = words[n:n + size]
-                if any(w in STOP or len(w) < 3 for w in part):
-                    continue
-                phrase = ' '.join(part)
-                if len(phrase) > 65 or any(alias in phrase for alias in ALIASES):
-                    continue
-                found.add(phrase)
-                if len(found) >= 64:
-                    return found
-    return found
+    return {'session': value['session'], 'tables': [{'table': r['table'], 'topic': r.get('topic',UNASSIGNED)} for r in tables]}
 
 
 class Catalog:
@@ -68,32 +39,34 @@ class Catalog:
         self.kinds = {}
         self.limited = False
         candidates = defaultdict(set)
+        # The model selects source-backed phrases, without a preset subject vocabulary.
+        for card in self.cards:
+            event = self.events.get(card['event_id'])
+            if not event:
+                continue
+            for raw in [card.get('subject',''), *card.get('concepts',[])]:
+                label = grounded(raw,event['text'])
+                if label and not automatic(label):
+                    self.members[label].add(event['id'])
+                    self.kinds[label] = 'subject' if raw==card.get('subject') else self.kinds.get(label,'keyword')
+        # Lexical fallback is available inside a single table, before model inference.
         for e in self.events.values():
-            for label in concept_matches(e['text']):
-                self.members[label].add(e['id']); self.kinds[label] = 'concept'
-            for phrase in phrases(e['text']):
+            for phrase in sorted(phrases(e['text'])):
                 if phrase not in candidates and len(candidates) >= MAX_CANDIDATES:
                     self.limited = True
                     continue
                 candidates[phrase].add(e['id'])
-        # A source-derived phrase becomes a candidate only when multiple tables use it
-        # within a session. Opposing claims may share a subject; that is not agreement.
-        repeated = {}
-        for phrase, ids in candidates.items():
-            by_session = defaultdict(set)
-            for eid in ids:
-                e = self.events[eid]; by_session[e['session']].add(e['table'])
-            if any(len(tables) >= 2 for tables in by_session.values()):
-                repeated[phrase] = ids
-        # Prefer the most specific phrase when nested phrases have identical evidence.
+        # Suppress nested lexical variants with identical evidence, retaining model
+        # subjects/keywords and useful single words. No semantic synonym merging.
         by_evidence = defaultdict(list)
-        for phrase, ids in repeated.items():
+        for phrase, ids in candidates.items():
             by_evidence[tuple(sorted(ids))].append(phrase)
         for same in by_evidence.values():
             for phrase in same:
-                if any(phrase != other and phrase in other for other in same):
+                if phrase not in self.members and ' ' in phrase and any(phrase != other and phrase in other for other in same):
                     continue
-                self.members[phrase] = repeated[phrase]; self.kinds[phrase] = 'phrase'
+                self.members[phrase].update(candidates[phrase])
+                self.kinds.setdefault(phrase,'phrase')
 
     def query(self, params):
         get = lambda k, default=ALL: params.get(k, [default])[0]
@@ -105,18 +78,29 @@ class Catalog:
         theme = get('theme', '')
         base = [e for e in self.events.values() if e['session'] == session]
         roster = self.roster['tables'] if self.roster and self.roster['session'] == session else []
-        configured = {r['table']: r['topic'] for r in roster}
+        configured = {r['table']: r.get('topic',UNASSIGNED) for r in roster}
+        subjects = lambda e: e.get('subjects') or [e.get('topic',UNASSIGNED)]
+        topics = sorted({p for e in base for p in subjects(e)})
+        provided_topics = {r['topic'] for r in roster if not automatic(r.get('topic',''))}
+        topics = sorted(set(topics) | provided_topics)
         # Denominators include configured tables with no data, and observed rotating or
         # unconfigured assignments. Source filters do not erase expected coverage.
         assignments = {(r['table'], r['topic']) for r in roster}
-        assignments |= {(e['table'], e['topic']) for e in base if rnd == ALL or e['round'] == rnd}
-        scope_assignments = {(t, p) for t, p in assignments if (table == ALL or t == table) and (topic == ALL or p == topic)}
+        assignments |= {(e['table'], p) for e in base if rnd == ALL or e['round'] == rnd for p in subjects(e)}
+        scope_assignments = {(t,p) for t,p in assignments if (table == ALL or t == table) and (topic not in provided_topics or p==topic)}
         table_ids = sorted({t for t, _ in scope_assignments})
-        selected = [e for e in base if (rnd == ALL or e['round'] == rnd) and (topic == ALL or e['topic'] == topic)
+        selected = [e for e in base if (rnd == ALL or e['round'] == rnd) and (topic == ALL or topic in subjects(e))
                     and (table == ALL or e['table'] == table) and (source == ALL or e['source'] == source)]
         selected_ids = {e['id'] for e in selected}
         represented = {e['table'] for e in selected}
-        cards = [c for c in self.cards if c['event_id'] in selected_ids]
+        cards = [c for c in self.cards if c['event_id'] in selected_ids and (topic==ALL or c['topic']==topic)]
+        selected_card_ids={c['id'] for c in cards}
+        subject_tables=defaultdict(set)
+        for e in selected:
+            for subject in subjects(e):
+                if not automatic(subject): subject_tables[subject].add(e['table'])
+        comparison_topics=[topic] if topic!=ALL else sorted(topics,key=lambda p:(-len(subject_tables[p]),p))[:8]
+        digest_counts=Counter((c['table'],c['topic']) for c in cards)
         themes = []
         for label, ids in self.members.items():
             ids = ids & selected_ids
@@ -124,20 +108,20 @@ class Catalog:
                 continue
             rows = [self.events[eid] for eid in sorted(ids)]
             tables = sorted({e['table'] for e in rows})
-            topics = sorted({e['topic'] for e in rows})
+            theme_topics = sorted({p for e in rows for p in subjects(e) if not automatic(p)})
             topic_coverage = {}
-            for p in TOPICS:
-                eligible = {t for t, assigned in scope_assignments if assigned == p}
-                seen = {e['table'] for e in rows if e['topic'] == p}
+            for p in comparison_topics:
+                eligible = {t for t, assigned in scope_assignments if assigned == p} if p in provided_topics else set(table_ids)
+                seen = {e['table'] for e in rows if p in subjects(e)}
                 topic_coverage[p] = {'tables': sorted(seen), 'count': len(seen), 'total': len(eligible)}
-            related = [c for eid in ids for c in self.event_cards[eid]]
+            related = [c for eid in ids for c in self.event_cards[eid] if c['id'] in selected_card_ids]
             themes.append({'label': label, 'kind': self.kinds[label], 'table_count': len(tables),
-                           'table_total': len(table_ids), 'tables': tables, 'topics': topics,
+                           'table_total': len(table_ids), 'tables': tables, 'topics': theme_topics,
                            'observation_count': len(ids), 'event_ids': sorted(ids),
                            'topic_coverage': topic_coverage,
                            'paths': dict(Counter(c['path'] for c in related)),
                            'source_counts': dict(Counter(e['source'] for e in rows))})
-        themes.sort(key=lambda t: (-t['table_count'], t['label']))
+        themes.sort(key=lambda t: (-t['table_count'], {'subject':0,'keyword':1,'phrase':2}[t['kind']], -t['observation_count'], -len(t['label'].split()), t['label']))
         # A theme filter carries between views, while summary measures keep the global
         # selected scope so operators can return from evidence to collective context.
         chosen = next((t for t in themes if t['label'] == theme), None)
@@ -162,7 +146,7 @@ class Catalog:
         cross = [t for t in broad if len(t['topics']) >= 2]
         if cross:
             t = cross[0]
-            reflections.append({'type': 'Cross-topic connection', 'theme': t['label'],
+            reflections.append({'type': 'Cross-subject connection', 'theme': t['label'],
                                 'text': f"{t['label'].capitalize()} appears in {', '.join(t['topics'])}. Compare the source conditions before drawing a collective conclusion."})
         concerns = [c for c in cards if c['stance'] in ('concern', 'disagreement')]
         if concerns:
@@ -187,7 +171,7 @@ class Catalog:
         public_theme = lambda t: {k:v for k,v in t.items() if k != 'event_ids'}
         return {'revision': self.revision, 'scope': {'session': session, 'round': rnd, 'topic': topic, 'table': table, 'source': source, 'theme': theme, 'event': focus_event},
                 'options': {'sessions': sessions, 'rounds': sorted({e['round'] for e in base}),
-                            'tables': sorted(set(configured) | {e['table'] for e in base}), 'topics': TOPICS},
+                            'tables': sorted(set(configured) | {e['table'] for e in base}), 'topics': topics, 'comparison_topics':comparison_topics},
                 'coverage': {'represented': len(represented), 'total': len(table_ids), 'configured': bool(roster),
                              'table_ids': table_ids, 'missing': sorted(set(table_ids) - represented),
                              'unexpected': sorted(represented - set(configured)) if roster else [],
@@ -197,11 +181,13 @@ class Catalog:
                              'sources': dict(Counter(e['source'] for e in selected))},
                 'themes': [public_theme(t) for t in themes[:60]], 'theme_total': len(themes), 'shared_theme_total': sum(t['table_count'] >= 2 for t in themes), 'selected_theme': public_theme(chosen) if chosen else None,
                 'reflections': reflections, 'cards': page_cards, 'events': page_events,
+                'subject_summaries':[{'subject':p,'table':t,'card_count':count} for (t,p),count in sorted(digest_counts.items())],
                 'page': {'offset': offset, 'limit': limit, 'cards_total': len(related_cards), 'events_total': len(evidence)},
                 'path': self.state['path'], 'reviews': reviews[:6],
                 'alerts': {k: v for k, v in self.state['status'].items() if v.get('ok') is False},
                 'method': {'sizing': 'Distinct tables, not mentions or votes', 'candidate_limit_reached': self.limited,
-                           'phrase_rule': 'Source phrases of 2–3 words recurring at two tables in a session; subjects may contain opposing views.',
+                           'phrase_rule': 'Open-vocabulary source keywords and phrases, discovered inside each table; subjects may contain opposing views.',
+                           'topic_basis': 'Inferred subjects use all eligible tables as denominator; optional legacy assignments use their configured groups.',
                            'scope': 'Cumulative within selected session/round filters; no temporal momentum or agreement score.'}}
 
 

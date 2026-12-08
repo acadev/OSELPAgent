@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import signal
 import time
 from pathlib import Path
 from .core import Store,Ollama,process,snapshot
@@ -9,19 +10,19 @@ from .models import DEFAULT_MODEL, TEXT_MODELS
 
 def main():
     p=argparse.ArgumentParser(description='Silent local PATH workshop agents')
-    p.add_argument('--db',default='data/workshop.sqlite3')
+    p.add_argument('--db',help='Local database; table launcher defaults to data/table-TABLE.sqlite3')
     sub=p.add_subparsers(dest='cmd',required=True)
     a=sub.add_parser('demo'); a.add_argument('--eight-tables',action='store_true',help='Load the director overview fixture'); a.add_argument('--reset',action='store_true',help='Use a new empty DB instead; never deletes data')
     a=sub.add_parser('ingest'); a.add_argument('file')
     a=sub.add_parser('worker'); a.add_argument('--model',default=DEFAULT_MODEL,choices=list(TEXT_MODELS)); a.add_argument('--once',action='store_true'); a.add_argument('--interval',type=int,default=15); a.add_argument('--review',action='store_true'); a.add_argument('--table',help='Analyze only this table; coordinator may omit')
-    a=sub.add_parser('serve'); a.add_argument('--host',default='127.0.0.1'); a.add_argument('--port',type=int,default=8765); a.add_argument('--roster',help='JSON session and expected table/topic assignments')
+    a=sub.add_parser('serve'); a.add_argument('--host',default='127.0.0.1'); a.add_argument('--port',type=int,default=8765); a.add_argument('--roster',help='JSON session and expected table IDs; topic assignments are optional legacy metadata')
     a=sub.add_parser('sync'); a.add_argument('--peer',action='append',required=True); a.add_argument('--once',action='store_true'); a.add_argument('--interval',type=int,default=20)
     a=sub.add_parser('export'); a.add_argument('--out',default='exports/snapshot.json')
     for cmd in ('transcribe','record','sticky','sticky-watch'):
         a=sub.add_parser(cmd)
-        a.add_argument('--session',required=True); a.add_argument('--table',required=True)
-        a.add_argument('--topic',required=True,choices=['OPEX','Workforce','PPP']); a.add_argument('--round',required=True)
-        a.add_argument('--question',default='Themes pending')
+        a.add_argument('--session',default='OSELP-LIVE'); a.add_argument('--table',required=True)
+        a.add_argument('--topic',default='Unassigned',help='Optional legacy label; omitted for automatic subject discovery'); a.add_argument('--round',default='1')
+        a.add_argument('--question',default='',help='Optional reference metadata; not sent to the extractor')
         if cmd in ('sticky','sticky-watch'):
             a.add_argument('image'); a.add_argument('--cli',default='tesseract')
             if cmd=='sticky': a.add_argument('--note-id',required=True)
@@ -32,7 +33,25 @@ def main():
             else: a.add_argument('--directory',default='data/audio'); a.add_argument('--device'); a.add_argument('--seconds',type=int,default=30)
     a=sub.add_parser('watch'); a.add_argument('directory'); a.add_argument('--cli',default='whisper-cli'); a.add_argument('--model',required=True)
     a=sub.add_parser('diarize'); a.add_argument('wav'); a.add_argument('--segmentation',required=True); a.add_argument('--embedding',required=True); a.add_argument('--out',required=True); a.add_argument('--speakers',type=int,default=-1)
-    args=p.parse_args(); store=Store(args.db)
+    a=sub.add_parser('table',help='Start capture, automatic subject discovery, and optional sharing in one command')
+    a.add_argument('--table',required=True); a.add_argument('--session',default='OSELP-LIVE')
+    a.add_argument('--controller'); a.add_argument('--model',default=DEFAULT_MODEL,choices=list(TEXT_MODELS))
+    a.add_argument('--whisper-cli'); a.add_argument('--whisper-model'); a.add_argument('--device')
+    a.add_argument('--seconds',type=int,default=30,choices=range(5,121),metavar='5..120')
+    a.add_argument('--dashboard',action='store_true'); a.add_argument('--port',type=int,default=8767)
+    a.add_argument('--dry-run',action='store_true',help='Show resolved commands without opening the microphone or connecting')
+    args=p.parse_args()
+    if hasattr(signal,'SIGBREAK'):
+        signal.signal(signal.SIGBREAK,signal.default_int_handler)
+    if args.cmd=='table':
+        from .table import build_plan,run
+        try:
+            plan=build_plan(args)
+            if args.dry_run: print(json.dumps(plan,indent=2)); return
+            run(plan,args.model)
+        except (ValueError,RuntimeError,OSError) as exc: p.exit(1,str(exc)+'\n')
+        return
+    store=Store(args.db or 'data/workshop.sqlite3')
     if args.cmd=='demo':
         if args.reset: p.error('Choose a fresh --db path for a clean demo')
         fixture=Path(__file__).resolve().parent.parent/('examples/demo-eight-tables.json' if args.eight_tables else 'examples/demo.json')
@@ -49,7 +68,7 @@ def main():
             if args.review:
                 from .synthesis import review
                 review(store,model)
-            print(json.dumps({'processed':count,'pending':len(store.pending())}),flush=True)
+            print(json.dumps({'processed':count,'pending':sum(args.table is None or e['table']==args.table for e in store.pending())}),flush=True)
             if args.once: break
             time.sleep(max(1,args.interval))
     elif args.cmd=='serve':
@@ -63,8 +82,12 @@ def main():
         from .sync import exchange
         while True:
             for peer in args.peer:
-                try: exchange(store,peer,os.environ.get('OSELP_TOKEN',''))
-                except Exception as exc: store.status('sync:'+peer,{'ok':False,'error':str(exc)})
+                try:
+                    exchange(store,peer,os.environ.get('OSELP_TOKEN',''))
+                    print(json.dumps({'sync':peer,'ok':True}),flush=True)
+                except Exception as exc:
+                    store.status('sync:'+peer,{'ok':False,'error':str(exc)})
+                    print(json.dumps({'sync':peer,'ok':False,'error':str(exc)}),flush=True)
             if args.once: break
             time.sleep(max(1,args.interval))
     elif args.cmd=='export':
