@@ -6,6 +6,8 @@ The target table laptop is the Dell Pro 14 PC14250 with an Intel Core 5 120U, Wi
 
 **Priorities during a failure: preserve the discussion record, preserve attribution and dissent, and then restore summaries and projection.** The agents remain silent. Organizers handle setup and troubleshooting; agents do not ask participants questions.
 
+https://chatgpt.com/share/6b180000-7d98-83ea-b2e0-612d043aa43e?ogimg=plain
+
 ## Contents
 
 1. [What the current system does](#what-the-current-system-does)
